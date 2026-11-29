@@ -91,6 +91,9 @@ test('website, dashboard, authenticated publishing and uploaded media', async t 
   data.staffCards[2] = {image:url,alt:'Staff photo',title:'Staff profile',designation:'Coach',description:'Coordinates training.'};
   data.teamCards[0] = {image:url,alt:'Team photo',title:'Team profile',designation:'Project Lead',description:'Oversees <court> installation.'};
   data.galleries.clients = [{image:url, alt:'Client logo'}];
+  data.pageIntros['about-us'].title = 'Updated company title';
+  data.aboutSections[0].body = '<p>Edited company history.</p>';
+  data.galleries['about-us'] = [{image:url,alt:'About gallery photo'}];
   data.pageIntros.clients.description = 'Published client introduction';
   data.entries.clients = [{name:'Example school', description:'Outdoor court', image:url, alt:'School court'}];
   data.entries.testimonials = [{name:'Example partner', description:'Excellent <work>', image:null, alt:''}];
@@ -118,6 +121,7 @@ test('website, dashboard, authenticated publishing and uploaded media', async t 
   assert.match(testimonials, /Excellent &lt;work&gt;/);
   assert.doesNotMatch(testimonials, /We will share genuine client feedback/);
   const about = await (await fetch(base+'/about-us')).text();
+  for (const value of ['Updated company title','Edited company history.','Our team','Site team','Court build','About gallery photo']) assert.ok(about.includes(value), value);
   assert.match(about, /Our story/);
   assert.match(about, /Nimmagadda Sports Foundation/);
   assert.match(about, /sreedattasports2007@gmail.com/);

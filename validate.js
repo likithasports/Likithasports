@@ -1,3 +1,4 @@
+const sanitizeHtml = require('sanitize-html');
 const {fail} = require('./storage');
 const {categories, defaults} = require('./pages');
 function text(value, label, limit) {
@@ -28,6 +29,14 @@ module.exports = function validate(raw) {
   for (const page of Object.keys(defaults.galleries)) {
     galleries[page] = array(raw.galleries?.[page] ?? [],0,100,'gallery photo').map(p => ({image:image(p?.image,true), alt:text(p.alt,'Photo description',150)}));
   }
+  const aboutSections = array(raw.aboutSections ?? defaults.aboutSections, 0, 50, 'About Us section').map(section => ({
+    title: text(section?.title, 'Section heading', 150),
+    body: sanitizeHtml(text(section?.body, 'Section content', 30000), {
+      allowedTags: ['p','div','br','strong','b','em','i','h3','ul','ol','li','details','summary','address','a'],
+      allowedAttributes: {a:['href'], div:[{name:'class',values:['offices']}]},
+      allowedSchemes: ['https','http','mailto','tel']
+    })
+  }));
   const aboutCards = array(raw.aboutCards,6,6,'About Us card').map(card => ({
     title: text(card?.title,'Name',100),
     designation: card.designation ? text(card.designation,'Designation',150) : '',
@@ -63,5 +72,5 @@ module.exports = function validate(raw) {
       image:image(entry.image), alt:entry.alt ? text(entry.alt,'Photo description',150) : ''
     }));
   }
-  return {entries, pageIntros, projects, logo:image(raw.logo), aboutCards, teamCards, boardCards, staffCards, galleries, services, slides, hero:{line1:text(hero.line1,'Headline',60), line2:text(hero.line2,'Headline',60), description:text(hero.description,'Description',300)}};
+  return {aboutSections, entries, pageIntros, projects, logo:image(raw.logo), aboutCards, teamCards, boardCards, staffCards, galleries, services, slides, hero:{line1:text(hero.line1,'Headline',60), line2:text(hero.line2,'Headline',60), description:text(hero.description,'Description',300)}};
 };
