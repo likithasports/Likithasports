@@ -121,7 +121,8 @@ test('website, dashboard, authenticated publishing and uploaded media', async t 
   assert.match(testimonials, /Excellent &lt;work&gt;/);
   assert.doesNotMatch(testimonials, /We will share genuine client feedback/);
   const about = await (await fetch(base+'/about-us')).text();
-  for (const value of ['Updated company title','Edited company history.','Our team','Site team','Court build','About gallery photo']) assert.ok(about.includes(value), value);
+  for (const value of ['Updated company title','Edited company history.','About gallery photo']) assert.ok(about.includes(value), value);
+  assert.doesNotMatch(about, /<figure class="feature-box about-photo">|Site team|Court build/);
   assert.match(about, /Our story/);
   assert.match(about, /Nimmagadda Sports Foundation/);
   assert.match(about, /sreedattasports2007@gmail.com/);

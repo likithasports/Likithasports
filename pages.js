@@ -89,7 +89,6 @@ function render(url, data) {
       photos: project.photos.filter(photo => photo.image !== '/media/d18c50e38531292c38d4149074dbabe0.jpg')
     })).filter(project => project.photos.length),
     aboutSections: data.aboutSections ?? defaults.aboutSections,
-    aboutCards: aboutProfileIndexes(data.aboutCards).map(index => data.aboutCards[index]),
     teamDivisions: [
       {id:'management', title:'Management Team', cards:data.teamCards ?? defaults.teamCards},
       {id:'board', title:'Board Members', cards:data.boardCards ?? defaults.boardCards},
