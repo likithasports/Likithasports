@@ -13,6 +13,7 @@
   "dependencies": {
     "@vercel/blob": "2.9.0",
     "nunjucks": "3.2.4",
+    "sanitize-html": "^2.18.2",
     "sharp": "0.34.5"
   }
 }

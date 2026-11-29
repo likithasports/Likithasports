@@ -94,6 +94,12 @@ async function content(strict = false) {
       saved.aboutCards = defaults.aboutCards.map((card, index) => ({...card, ...photos[index]}));
       saved.galleries = {...defaults.galleries, ...saved.galleries, 'about-us': photos.slice(6)};
     }
+    const intro = saved.pageIntros?.['about-us'];
+    if (!saved.aboutSections && intro) {
+      const initial = defaults.pageIntros['about-us'];
+      if (intro.title === 'About us') intro.title = initial.title;
+      if (intro.description === 'We plan and build sports spaces for schools, academies and communities.') intro.description = initial.description;
+    }
     for (const project of saved.projects || []) {
       if (project.title === 'Shuttle Cort') project.title = 'Shuttle Court';
     }
