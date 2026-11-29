@@ -3,7 +3,7 @@ const nunjucks = require('nunjucks');
 const defaults = require('./views/defaults.json');
 const env = nunjucks.configure(path.join(__dirname, 'views'), {autoescape: true});
 const categories = {court: 'Courts', field: 'Turfs & tracks', facility: 'Facilities'};
-const sections = {'about-us': 'About us', team: 'Team', projects: 'Projects', clients: 'Clients', testimonials: 'Testimonials'};
+const sections = {'about-us': 'About us', team: 'Team', projects: 'Projects', clients: 'Clients', testimonials: 'Testimonials', contact: 'Contact'};
 const publicOrigin = 'https://www.likithasports.in';
 const servicePhotos = new Map([
   ['basketball.webp', {
