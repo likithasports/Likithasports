@@ -94,6 +94,9 @@ async function content(strict = false) {
       saved.aboutCards = defaults.aboutCards.map((card, index) => ({...card, ...photos[index]}));
       saved.galleries = {...defaults.galleries, ...saved.galleries, 'about-us': photos.slice(6)};
     }
+    if (Array.isArray(saved.aboutSections)) {
+      saved.aboutSections = saved.aboutSections.filter(section => section.title !== 'N. S. V. S. Prasad');
+    }
     const intro = saved.pageIntros?.['about-us'];
     if (!saved.aboutSections && intro) {
       const initial = defaults.pageIntros['about-us'];
