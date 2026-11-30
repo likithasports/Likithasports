@@ -125,7 +125,7 @@ test('website, dashboard, authenticated publishing and uploaded media', async t 
   assert.doesNotMatch(about, /<figure class="feature-box about-photo">|Site team|Court build/);
   assert.match(about, /Our story/);
   assert.match(about, /Nimmagadda Sports Foundation/);
-  assert.match(about, /sreedattasports2007@gmail.com/);
+  assert.doesNotMatch(about, /Offices and contact|Registered office|Head office|Branch office|sreedattasports2007@gmail\.com/i);
   const team = await (await fetch(base+'/team')).text();
   assert.match(team, /<h3>Team profile<\/h3>/);
   assert.match(team, /Project Lead/);

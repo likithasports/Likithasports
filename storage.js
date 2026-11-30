@@ -95,7 +95,7 @@ async function content(strict = false) {
       saved.galleries = {...defaults.galleries, ...saved.galleries, 'about-us': photos.slice(6)};
     }
     if (Array.isArray(saved.aboutSections)) {
-      saved.aboutSections = saved.aboutSections.filter(section => section.title !== 'N. S. V. S. Prasad');
+      saved.aboutSections = saved.aboutSections.filter(section => !['N. S. V. S. Prasad', 'Offices and contact'].includes(section.title.trim()));
     }
     const intro = saved.pageIntros?.['about-us'];
     if (!saved.aboutSections && intro) {
