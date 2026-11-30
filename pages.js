@@ -1,10 +1,12 @@
 const path = require('node:path');
 const nunjucks = require('nunjucks');
 const defaults = require('./views/defaults.json');
+const blog = require('./blog');
 const env = nunjucks.configure(path.join(__dirname, 'views'), {autoescape: true});
 const categories = {court: 'Courts', field: 'Turfs & tracks', facility: 'Facilities'};
-const sections = {'about-us': 'About us', team: 'Team', projects: 'Projects', clients: 'Clients', testimonials: 'Testimonials', contact: 'Contact'};
+const sections = {'about-us': 'About us', team: 'Team', projects: 'Projects', clients: 'Clients', testimonials: 'Testimonials', blog: 'Blog', contact: 'Contact'};
 const publicOrigin = 'https://www.likithasports.in';
+const blogDate = new Intl.DateTimeFormat('en-IN', {dateStyle: 'long', timeZone: 'Asia/Kolkata'});
 const servicePhotos = new Map([
   ['basketball.webp', {
     author: 'Sujaybagi',
@@ -53,7 +55,46 @@ function render(url, data) {
   const section = pathname.slice(1);
   const detail = services.find(s => pathname === '/services/' + s.slug);
   const isSection = Object.hasOwn(sections, section);
-  if (pathname && !detail && !isSection) return {status: 404, text: 'Page not found'};
+  const isBlogIndex = section === 'blog';
+  const isBlog = isBlogIndex || pathname.startsWith('/blog/');
+  const blogPosts = isBlog ? blog.publishedPosts(data.blogPosts).map(post => ({
+    ...post, url: blog.articleUrl(post), date: blogDate.format(new Date(post.publishedAt)),
+    modifiedDate: blogDate.format(new Date(post.updatedAt))
+  })) : [];
+  const post = blogPosts.find(post => post.url === pathname);
+  if (pathname && !detail && !isSection && !post) return {status: 404, text: 'Page not found'};
+
+  const canonical = publicOrigin + (pathname || '/');
+  let blogSeo;
+  if (post) {
+    post.blocks = blog.bodyBlocks(post.body);
+    post.relatedUrl = post.relatedPage;
+    const service = services.find(service => '/services/' + service.slug === post.relatedUrl);
+    post.relatedLabel = service?.title || blog.relatedPages[post.relatedUrl];
+    if (!post.relatedLabel) {
+      post.relatedUrl = '/projects';
+      post.relatedLabel = blog.relatedPages[post.relatedUrl];
+    }
+    const image = publicOrigin + post.cover;
+    const schema = {
+      '@context': 'https://schema.org',
+      '@type': 'BlogPosting',
+      mainEntityOfPage: canonical,
+      headline: post.title,
+      description: post.seoDescription,
+      image: [image],
+      author: {'@type': post.author === 'Likitha Sports' ? 'Organization' : 'Person', name: post.author},
+      publisher: {'@type': 'Organization', name: 'Likitha Sports', url: publicOrigin},
+      datePublished: post.publishedAt,
+      dateModified: post.updatedAt
+    };
+    blogSeo = {
+      title: post.seoTitle, description: post.seoDescription, image,
+      schema: JSON.stringify(schema).replaceAll('<', '\\u003c')
+    };
+  } else if (isBlogIndex) {
+    blogSeo = {...blog.intro, title: blog.intro.title + ' | Likitha Sports', noindex: blogPosts.length === 0};
+  }
   const slides = data.slides.map(s => ({...s, image: imageUrl(s.image), example: Boolean(servicePhotos.get(s.image))}));
   const related = detail ? services.filter(s => s !== detail).sort((a,b) =>
     Number(b.category === detail.category) - Number(a.category === detail.category)).slice(0,3) : [];
@@ -74,12 +115,12 @@ function render(url, data) {
     clientLogos.unshift(emblem);
   }
   const html = env.render('home.html', {
-    canonical: publicOrigin + (pathname || '/'),
+    canonical, blogSeo, blogIntro: blog.intro, blogPosts, post, isBlog, isBlogIndex,
     hero: data.hero, slides, slidesJson: JSON.stringify(slides).replaceAll('<', '\\u003c'),
     logo: data.logo ? imageUrl(data.logo) : '/logo.png?v=2', categories, services, query, category,
     count: matches.length, detail, selected: detail?.slug, related,
     number: String(services.indexOf(detail) + 1).padStart(2, '0'),
-    section: isSection ? section + '.html' : null, title: detail?.title || sections[section],
+    section: post ? 'blog-post.html' : isSection ? section + '.html' : null, title: detail?.title || sections[section],
     revision: data.revision,
     intro: data.pageIntros?.[section] || defaults.pageIntros[section],
     entries: section === 'clients' ? entries.filter(entry => !entry.image) : entries,
@@ -104,9 +145,14 @@ function verify() {
   }
 }
 function sitemap(data) {
-  const paths = ['/', ...Object.keys(sections).map(section => '/' + section)];
+  const posts = blog.publishedPosts(data.blogPosts);
+  const paths = ['/', ...Object.keys(sections).filter(section => section !== 'blog' || posts.length).map(section => '/' + section)];
   paths.push(...data.services.filter(service => service.published !== false).map(service => '/services/' + service.slug));
-  const entries = paths.map(route => `  <url><loc>${publicOrigin}${route}</loc></url>`).join('\n');
+  const urls = paths.map(route => `  <url><loc>${publicOrigin}${route}</loc></url>`);
+  for (const post of posts) {
+    urls.push(`  <url><loc>${publicOrigin}${blog.articleUrl(post)}</loc><lastmod>${post.updatedAt}</lastmod></url>`);
+  }
+  const entries = urls.join('\n');
   return `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${entries}\n</urlset>\n`;
 }
 module.exports = {render, verify, defaults, sections, categories, publicOrigin, sitemap, servicePhotos, aboutProfileIndexes};

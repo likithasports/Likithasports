@@ -1,0 +1,22 @@
+<section class="section blog-index" aria-labelledby="blog-title">
+  <div class="wrap">
+    <h1 id="blog-title">{{ blogIntro.title }}</h1>
+    <p class="blog-intro">{{ blogIntro.description }}</p>
+    {% if blogPosts.length %}
+    <div class="blog-grid">
+      {% for post in blogPosts %}
+      <article class="blog-card">
+        <a href="{{ post.url }}" tabindex="-1" aria-hidden="true"><img src="{{ post.cover }}" alt="" width="1200" height="630" loading="lazy"></a>
+        <div class="blog-card-copy">
+          <p class="blog-meta"><time datetime="{{ post.publishedAt }}">{{ post.date }}</time></p>
+          <h2><a href="{{ post.url }}">{{ post.title }}</a></h2>
+          <p>{{ post.summary }}</p>
+        </div>
+      </article>
+      {% endfor %}
+    </div>
+    {% else %}
+    <p>Our first articles are on the way. In the meantime, <a href="/projects">explore our projects</a>.</p>
+    {% endif %}
+  </div>
+</section>

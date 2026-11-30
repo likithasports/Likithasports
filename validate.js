@@ -1,6 +1,7 @@
 const sanitizeHtml = require('sanitize-html');
 const {fail} = require('./storage');
 const {categories, defaults} = require('./pages');
+const {validatePosts} = require('./blog');
 function text(value, label, limit) {
   if (typeof value !== 'string' || !value.trim() || value.trim().length > limit) fail(label + ' must contain 1–' + limit + ' characters.');
   return value.trim();
@@ -14,7 +15,7 @@ function array(value, min, max, label) {
   if (!Array.isArray(value) || value.length < min || value.length > max) fail('Invalid ' + label + ' count.');
   return value;
 }
-module.exports = function validate(raw) {
+module.exports = function validate(raw, old) {
   const hero = raw.hero || {};
   const slugs = new Set();
   const services = array(raw.services, 1, 30, 'service').map(s => {
@@ -72,5 +73,7 @@ module.exports = function validate(raw) {
       image:image(entry.image), alt:entry.alt ? text(entry.alt,'Photo description',150) : ''
     }));
   }
-  return {aboutSections, entries, pageIntros, projects, logo:image(raw.logo), aboutCards, teamCards, boardCards, staffCards, galleries, services, slides, hero:{line1:text(hero.line1,'Headline',60), line2:text(hero.line2,'Headline',60), description:text(hero.description,'Description',300)}};
+  const serviceLinks = new Set(services.filter(service => service.published).map(service => '/services/' + service.slug));
+  const blogPosts = validatePosts(raw.blogPosts ?? [], old.blogPosts ?? [], serviceLinks, fail);
+  return {aboutSections, blogPosts, entries, pageIntros, projects, logo:image(raw.logo), aboutCards, teamCards, boardCards, staffCards, galleries, services, slides, hero:{line1:text(hero.line1,'Headline',60), line2:text(hero.line2,'Headline',60), description:text(hero.description,'Description',300)}};
 };

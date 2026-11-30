@@ -116,6 +116,9 @@ async function handle(req, res, path) {
       if (data.destination === 'projects') {
         bytes = await image.rotate().resize(500,500,{fit:'contain',background:'#f4f6fa'}).webp({quality:88}).toBuffer();
         format = 'webp';
+      } else if (data.destination === 'blog') {
+        bytes = await image.rotate().resize(1200,630,{fit:'cover'}).webp({quality:85}).toBuffer();
+        format = 'webp';
       } else {
         await image.stats();
       }
@@ -127,11 +130,19 @@ async function handle(req, res, path) {
   if (path === '/api/admin/content') {
     const old = await store.content(true);
     if (old.revision !== data.revision) fail('The website changed. Reload the latest content.',409);
-    const content = validate({...old,...data});
+    const content = validate({...old,...data}, old);
+    const oldCovers = new Map((old.blogPosts ?? []).filter(post => post.status === 'published').map(post => [post.id, post.cover]));
+    for (const post of content.blogPosts) {
+      if (post.status !== 'published' || oldCovers.get(post.id) === post.cover) continue;
+      const bytes = await store.read(post.cover.slice(1));
+      if (!bytes) fail('Blog — ' + post.title + '. Upload the cover image again.');
+      const {format,width,height} = await sharp(bytes).metadata();
+      if (format !== 'webp' || width !== 1200 || height !== 630) fail('Blog — ' + post.title + '. Upload the cover image using the Blog editor.');
+    }
     const revision = hex(16), updated_at = Math.floor(Date.now()/1000);
     const stamp = String(BigInt(Date.now()) * 1000000n).padStart(20,'0');
     await store.write('published/'+stamp+'-'+revision+'.json',JSON.stringify({...content,revision,updated_at}));
-    return {json:{ok:true,revision,updated_at}};
+    return {json:{ok:true,revision,updated_at,blogPosts:content.blogPosts}};
   }
   fail('Endpoint not found.',404);
 }
