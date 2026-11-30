@@ -17,3 +17,16 @@ For a separate installation with a persistent volume, set `CMS_DATA_DIR` to a pr
 ## Tests
 
 `npm test` runs the public route, login, image upload, authenticated publish and gallery checks against a temporary directory.
+
+## Blog publishing and SEO
+
+Open `/dashboard/blog` and select **Add blog post**. Keep the post in Draft while writing and select **Publish changes** to save it privately. Choose Published when it is ready, then select **Publish changes** again.
+
+- Supply a descriptive article title, named author, short summary, and body with paragraphs and H2 headings. Start a heading with `## ` and a subheading with `### `.
+- Enter a unique lowercase slug with hyphens, a unique SEO title (up to 65 characters), and a unique meta description (up to 160 characters).
+- Upload a relevant cover photo, describe it in the alt text, and select a related public page. The editor accepts PNG, JPEG or WebP up to 2 MB and crops the cover to 1200 × 630.
+- Confirm that you checked facts, originality, usefulness and cover image rights before publishing.
+
+The public blog is at `/blog`. Published posts have a canonical URL, social sharing metadata, BlogPosting structured data, and an entry in `/sitemap.xml`. Drafts are private. The empty blog landing page stays out of the sitemap and carries a noindex tag until the first post is published. Switch a published post to Draft to take it offline. Its slug remains reserved so it can return at the same address.
+
+After publishing, use Google Search Console with the verified `www.likithasports.in` property to submit `https://www.likithasports.in/sitemap.xml` and inspect or request indexing of important article URLs. Check the Performance report for impressions, clicks and search queries. Publishing checks and sitemap inclusion support discovery. Google decides whether to index and how to rank each page.

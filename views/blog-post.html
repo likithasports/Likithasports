@@ -1,0 +1,17 @@
+<article class="section blog-post">
+  <div class="wrap">
+    <a class="blog-back" href="/blog">← All articles</a>
+    <h1>{{ post.title }}</h1>
+    <p class="blog-intro">{{ post.summary }}</p>
+    <p class="blog-meta">By {{ post.author }} · <time datetime="{{ post.publishedAt }}">{{ post.date }}</time>{% if post.date != post.modifiedDate %} · Updated <time datetime="{{ post.updatedAt }}">{{ post.modifiedDate }}</time>{% endif %}</p>
+    <img class="blog-cover" src="{{ post.cover }}" alt="{{ post.alt }}" width="1200" height="630" fetchpriority="high">
+    <div class="blog-body">
+      {% for block in post.blocks %}
+      {% if block.type == 'h2' %}<h2>{{ block.text }}</h2>
+      {% elif block.type == 'h3' %}<h3>{{ block.text }}</h3>
+      {% else %}<p>{{ block.text }}</p>{% endif %}
+      {% endfor %}
+      <p class="blog-related"><a href="{{ post.relatedUrl }}">{{ post.relatedLabel }} ↗</a></p>
+    </div>
+  </div>
+</article>

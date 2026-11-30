@@ -7,7 +7,7 @@
   },
   "scripts": {
     "start": "node server.js",
-    "build": "node --check server.js && node --check cms.js && node --check pages.js && node -e \"require('./pages').verify()\"",
+    "build": "node --check server.js && node --check cms.js && node --check pages.js && node --check blog.js && node -e \"require('./pages').verify()\"",
     "test": "node --test tests/*.test.js"
   },
   "dependencies": {
