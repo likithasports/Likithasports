@@ -1,0 +1,7 @@
+{% if blogPost %}
+<section class="page-intro"><div class="wrap"><a class="breadcrumb" href="/blog">← All articles</a><p class="eyebrow">Likitha Sports Blog</p><h1>{{ blogPost.title }}</h1><p>{{ blogPost.summary }}</p></div></section>
+<section class="section"><article class="wrap blog-article">{% if blogPost.image %}<img src="{{ blogPost.image | imageUrl }}" alt="{{ blogPost.alt or blogPost.title }}" width="800" height="450">{% endif %}<div class="blog-text">{{ blogPost.body }}</div><a class="btn outline" href="/blog">Back to blog</a> <a class="btn green" href="/contact">Discuss your project</a></article></section>
+{% else %}
+<section class="page-intro"><div class="wrap"><p class="eyebrow">Knowledge &amp; insights</p><h1>Blog</h1><p>Ideas, guidance and updates on sports surfaces, construction and maintenance.</p></div></section>
+<section class="section"><div class="wrap">{% if blogPosts.length %}<div class="blog-grid">{% for post in blogPosts %}<article class="blog-card">{% if post.image %}<img src="{{ post.image | imageUrl }}" alt="{{ post.alt or post.title }}" width="600" height="338" loading="lazy">{% endif %}<div class="blog-card-body"><h2><a href="/blog/{{ post.slug }}">{{ post.title }}</a></h2><p>{{ post.summary }}</p><a class="btn outline" href="/blog/{{ post.slug }}">Read more ↗</a></div></article>{% endfor %}</div>{% else %}<p>Our articles will appear here when published.</p>{% endif %}</div></section>
+{% endif %}

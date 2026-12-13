@@ -72,5 +72,14 @@ module.exports = function validate(raw) {
       image:image(entry.image), alt:entry.alt ? text(entry.alt,'Photo description',150) : ''
     }));
   }
-  return {aboutSections, entries, pageIntros, projects, logo:image(raw.logo), aboutCards, teamCards, boardCards, staffCards, galleries, services, slides, hero:{line1:text(hero.line1,'Headline',60), line2:text(hero.line2,'Headline',60), description:text(hero.description,'Description',300)}};
+  const blogSlugs = new Set();
+  const blogPosts = array(raw.blogPosts ?? [],0,100,'blog post').map(p => {
+    if (!p || typeof p.slug !== 'string' || !/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(p.slug) || p.slug.length > 100 || blogSlugs.has(p.slug)) fail('Choose a unique blog URL using lowercase letters, numbers and hyphens.');
+    blogSlugs.add(p.slug);
+    if (typeof p.published !== 'boolean') fail('Choose blog visibility.');
+    const canonicalUrl = p.canonicalUrl ? text(p.canonicalUrl,'Canonical URL',500) : '';
+    if (canonicalUrl) { let u; try { u = new URL(canonicalUrl); } catch { fail('Enter a valid canonical URL.'); } if (!u || u.protocol !== 'https:' || u.username || u.password || u.hash) fail('Canonical URL must be HTTPS without credentials or fragment.'); }
+    return {seoTitle:p.seoTitle ? text(p.seoTitle,'SEO title',70) : '',author:p.author ? text(p.author,'Author',100) : '',canonicalUrl,slug:p.slug,title:text(p.title,'Blog title',100),summary:text(p.summary,'Blog summary',160),body:text(p.body,'Blog content',30000),published:p.published,image:image(p.image),alt:p.alt ? text(p.alt,'Blog image description',150) : ''};
+  });
+  return {blogPosts, aboutSections, entries, pageIntros, projects, logo:image(raw.logo), aboutCards, teamCards, boardCards, staffCards, galleries, services, slides, hero:{line1:text(hero.line1,'Headline',60), line2:text(hero.line2,'Headline',60), description:text(hero.description,'Description',300)}};
 };

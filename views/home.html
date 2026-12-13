@@ -2,8 +2,8 @@
 <html lang="en">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>{% if title %}{{ title }} | {% endif %}Likitha Sports | Sports Surfaces & Infrastructure</title>
-<meta name="description" content="Sports surfaces, courts, turfs and infrastructure for schools, academies and communities. Build your next sports space with Likitha Sports.">
+<title>{% if seoTitle %}{{ seoTitle }}{% else %}{% if title %}{{ title }} | {% endif %}Likitha Sports | Sports Surfaces & Infrastructure{% endif %}</title>
+<meta name="description" content="{{ metaDescription or 'Sports surfaces, courts, turfs and infrastructure for schools, academies and communities. Build your next sports space with Likitha Sports.' }}">
 <link rel="canonical" href="{{ canonical }}">
 <meta name="theme-color" content="#0B1E55"><link rel="icon" href="{{ logo }}" type="image/png">
 <style>
@@ -208,10 +208,20 @@
   #service-cards > .card.reveal { animation:none; }
   #service-cards > .card:hover,#service-cards > .card:hover .card-image img { transform:none; }
 }
+
+.blog-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr)); gap:24px; }
+.blog-card { border:1px solid var(--line); border-radius:12px; overflow:hidden; background:white; box-shadow:0 4px 18px #0b1e5510; }
+.blog-card img { width:100%; aspect-ratio:16/9; object-fit:cover; }
+.blog-card-body { padding:24px; }
+.blog-card h2 { font-size:23px; margin:0 0 10px; }
+.blog-card p { color:var(--muted); }
+.blog-article { max-width:850px; margin:auto; }
+.blog-article img { width:100%; max-height:480px; object-fit:contain; border-radius:10px; background:var(--pale); }
+.blog-text { white-space:pre-wrap; overflow-wrap:anywhere; font-size:17px; line-height:1.85; margin:30px 0; }
 </style></head>
 <body><a class="skip" href="#main">Skip to content</a>
 <div class="topbar"><div class="wrap"><span>SPORTS SURFACES & SPORTS SUPPLIERS</span><span class="location">Built for schools. Academies. Communities.</span><a href="tel:+919143520099">Call +91 91435 20099 ↗</a></div></div>
-<header><div class="wrap nav"><a href="/" aria-label="Likitha Sports home"><img class="logo" src="{{ logo }}" width="300" height="100" alt="Likitha Sports Surfaces & Sports Suppliers"></a><button class="menu" aria-expanded="false" aria-controls="navigation">Menu</button><nav class="links" id="navigation" aria-label="Main navigation"><a href="/"{% if not section and not detail %} aria-current="page"{% endif %}>Home</a><a href="/about-us"{% if section == "about-us.html" %} aria-current="page"{% endif %}>About us</a><a href="/team"{% if section == "team.html" %} aria-current="page"{% endif %}>Team</a><a href="/projects"{% if section == "projects.html" %} aria-current="page"{% endif %}>Projects</a><a href="/clients"{% if section == "clients.html" %} aria-current="page"{% endif %}>Clients</a><a href="/testimonials"{% if section == "testimonials.html" %} aria-current="page"{% endif %}>Testimonials</a><a href="/contact"{% if section == "contact.html" %} aria-current="page"{% endif %}>Contact</a><a class="btn" href="{% if section and section != 'contact.html' %}/contact{% else %}#contact{% endif %}">Start your project <span aria-hidden="true">↗</span></a></nav></div></header>
+<header><div class="wrap nav"><a href="/" aria-label="Likitha Sports home"><img class="logo" src="{{ logo }}" width="300" height="100" alt="Likitha Sports Surfaces & Sports Suppliers"></a><button class="menu" aria-expanded="false" aria-controls="navigation">Menu</button><nav class="links" id="navigation" aria-label="Main navigation"><a href="/"{% if not section and not detail %} aria-current="page"{% endif %}>Home</a><a href="/about-us"{% if section == "about-us.html" %} aria-current="page"{% endif %}>About us</a><a href="/team"{% if section == "team.html" %} aria-current="page"{% endif %}>Team</a><a href="/projects"{% if section == "projects.html" %} aria-current="page"{% endif %}>Projects</a><a href="/clients"{% if section == "clients.html" %} aria-current="page"{% endif %}>Clients</a><a href="/testimonials"{% if section == "testimonials.html" %} aria-current="page"{% endif %}>Testimonials</a><a href="/blog"{% if section == "blog.html" %} aria-current="page"{% endif %}>Blogs</a><a href="/contact"{% if section == "contact.html" %} aria-current="page"{% endif %}>Contact</a><a class="btn" href="{% if section and section != 'contact.html' %}/contact{% else %}#contact{% endif %}">Start your project <span aria-hidden="true">↗</span></a></nav></div></header>
 <main id="main">{% if section %}{% include section %}{% else %}{% if detail %}{% include "detail.html" %}{% else %}
 <section class="hero" aria-label="Sports infrastructure highlights"><div class="wrap hero-grid"><div><p class="eyebrow">Your space. Our expertise.</p><h1>{{ hero.line1 }}<br><span>{{ hero.line2 }}</span></h1><p class="hero-copy">{{ hero.description }}</p><div class="actions"><a class="btn green" href="/#solutions">Explore solutions <span aria-hidden="true">↗</span></a><a class="btn quote-button" href="#contact">Get a quote <span aria-hidden="true">↗</span></a></div><div class="hero-note"><span>Surface & construction</span><span>Equipment & installation</span></div></div><div class="visual"><div class="photo" aria-roledescription="carousel" aria-label="Featured sports surfaces"><img id="hero-image" src="{{ slides[0].image }}" width="650" height="650" alt="{{ slides[0].alt }}" fetchpriority="high"><span class="photo-tag" id="slide-tag">{% if slides[0].example %}EXAMPLE COURT{% else %}BUILT FOR THE WAY YOU PLAY{% endif %}</span><div class="photo-bottom"><p id="slide-category">{{ slides[0].category }}</p><h2 id="slide-title">{{ slides[0].title }}</h2><div class="controls">{% for s in slides %}<button class="dot" aria-label="Slide {{ loop.index }}: {{ s.alt }}" aria-pressed="{{ loop.first }}"></button>{% endfor %}<button class="pause" id="pause" aria-label="Pause slideshow">Pause</button></div></div></div></div></div></section>
 <div class="ribbon"><div class="wrap"><span>SPORTS SURFACES</span><span>COURT CONSTRUCTION</span><span>FENCING & NETTING</span><span>FLOODLIGHTS</span><span>SPORTS EQUIPMENT</span></div></div>
