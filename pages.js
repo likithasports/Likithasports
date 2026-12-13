@@ -76,7 +76,8 @@ function render(url, data) {
     clientLogos.unshift(emblem);
   }
   const html = env.render('home.html', {
-    canonical: publicOrigin + (pathname || '/'),
+    canonical: blogPost?.canonicalUrl || publicOrigin + (pathname || '/'),
+    seoTitle: blogPost?.seoTitle,
     hero: data.hero, slides, slidesJson: JSON.stringify(slides).replaceAll('<', '\\u003c'),
     logo: data.logo ? imageUrl(data.logo) : '/logo.png?v=2', categories, services, query, category,
     count: matches.length, detail, selected: detail?.slug, related,
