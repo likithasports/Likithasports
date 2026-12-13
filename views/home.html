@@ -144,6 +144,27 @@
 .office-list li{display:flex;align-items:flex-start;gap:12px;padding-top:16px;border-top:1px solid var(--line)}
 .office-list svg{flex:none;color:var(--darkgreen)}
 .office-list address{font-style:normal;margin-top:6px;line-height:1.6}
+
+/* Homepage project hover effects */
+#home-projects .project-lane { padding-block: 12px 20px; }
+#home-projects .home-project-frame {
+  box-shadow: 0 2px 8px rgba(11,30,85,.10);
+  transition: transform .28s ease, box-shadow .28s ease;
+}
+#home-projects .home-project h3 { transition: color .25s ease; }
+@media (hover: hover) and (pointer: fine) {
+  #home-projects .home-project:hover .home-project-frame {
+    transform: translateY(-5px);
+    box-shadow: 0 0 0 2px var(--green), 0 9px 18px rgba(11,30,85,.18);
+  }
+  #home-projects .home-project:hover h3 { color: var(--darkgreen); }
+}
+#home-projects .home-project:focus-within .home-project-frame {
+  box-shadow: 0 0 0 2px var(--green), 0 9px 18px rgba(11,30,85,.18);
+}
+@media (prefers-reduced-motion: reduce) {
+  #home-projects .home-project:hover .home-project-frame { transform: none; }
+}
 </style></head>
 <body><a class="skip" href="#main">Skip to content</a>
 <div class="topbar"><div class="wrap"><span>SPORTS SURFACES & SPORTS SUPPLIERS</span><span class="location">Built for schools. Academies. Communities.</span><a href="tel:+919143520099">Call +91 91435 20099 ↗</a></div></div>
