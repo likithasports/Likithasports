@@ -1,6 +1,8 @@
-{% macro projectPhoto(photo, loopCopy) %}
+{% macro projectPhoto(photo, loopCopy, trackCopy) %}
 <figure class="gallery-photo"{% if loopCopy %} data-loop-photo aria-hidden="true"{% endif %}>
-  <img width="300" height="300" src="{{ photo.image | imageUrl }}" alt="{% if not loopCopy %}{{ photo.alt }}{% endif %}" loading="lazy">
+  <button type="button" class="project-photo-open" aria-label="Enlarge project photo"{% if loopCopy or trackCopy %} tabindex="-1"{% endif %}>
+    <img width="300" height="300" src="{{ photo.image | imageUrl }}" alt="{% if not loopCopy %}{{ photo.alt }}{% endif %}" loading="lazy">
+  </button>
   {% if photo.alt %}<figcaption>{{ photo.alt }}</figcaption>{% endif %}
 </figure>
 {% endmacro %}
@@ -10,14 +12,14 @@
     <div class="project-lane" role="region" tabindex="0" aria-label="Scrolling projects">
       <div class="project-track" style="animation-duration: {{ (projectCards.length if projectCards.length > 5 else 5) * 6.4 }}s">
       {% for copy in [0, 1] %}
-      <div class="project-group"{% if copy %} aria-hidden="true" inert{% endif %}>
+      <div class="project-group"{% if copy %} aria-hidden="true"{% endif %}>
       {% for project in projectCards %}
       <article class="project-box home-project">
-        <div class="home-project-frame"{% if project.photos.length > 1 %} data-home-project-slideshow tabindex="0" role="group" aria-label="{{ project.title or 'Project' }} photos"{% endif %}>
+        <div class="home-project-frame"{% if project.photos.length > 1 %} data-home-project-slideshow tabindex="{% if copy %}-1{% else %}0{% endif %}" role="group" aria-label="{{ project.title or 'Project' }} photos"{% endif %}>
           {% for photo in project.photos %}
-          {{ projectPhoto(photo) }}
+          {{ projectPhoto(photo, false, copy) }}
           {% endfor %}
-          {% if project.photos.length > 1 %}{{ projectPhoto(project.photos[0], true) }}{% endif %}
+          {% if project.photos.length > 1 %}{{ projectPhoto(project.photos[0], true, copy) }}{% endif %}
         </div>
         {% if project.title %}<h3>{{ project.title }}</h3>{% endif %}
         {% if project.description %}<p class="project-description">{{ project.description }}</p>{% endif %}
@@ -32,6 +34,92 @@
     </div>
   </div>
 </section>
+<style>
+#home-projects .project-photo-open{flex:1 1 0;min-height:0;width:100%;padding:0;border:0;display:block;background:var(--pale);cursor:zoom-in}
+#home-projects .project-photo-open img{width:100%;height:100%;object-fit:contain}
+#home-projects .project-photo-open:focus-visible{outline-offset:-4px}
+#home-projects[data-viewing] .project-track{animation-play-state:paused}
+#project-viewer{position:fixed;inset:0;margin:auto;width:min(1100px,96vw);max-width:96vw;max-height:96dvh;padding:14px;border:0;border-radius:12px;background:#101a32;color:white;overflow:auto}
+#project-viewer::backdrop{background:rgba(3,9,23,.91)}
+#project-viewer .viewer-header{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:8px}
+#project-viewer .viewer-stage{display:grid;grid-template-columns:42px minmax(0,1fr) 42px;align-items:center;gap:8px}
+#project-viewer img{width:100%;height:min(68dvh,700px);object-fit:contain;display:block}
+#project-viewer button{display:grid;place-items:center;width:42px;height:42px;border:1px solid #ffffff65;border-radius:50%;background:#ffffff15;color:white;font-size:26px;line-height:1}
+#project-viewer button:hover{background:#147922}
+#project-viewer button:focus-visible{outline:3px solid #6de57b;outline-offset:2px}
+#project-viewer button:disabled{opacity:.35;cursor:default}
+#project-viewer .viewer-caption{text-align:center;margin:10px 0 0;font-size:14px;overflow-wrap:anywhere}
+@media(max-width:600px){#project-viewer{padding:8px}#project-viewer .viewer-stage{grid-template-columns:34px minmax(0,1fr) 34px;gap:3px}#project-viewer .viewer-stage button{width:34px;height:34px}}
+</style>
+<dialog id="project-viewer" aria-labelledby="project-viewer-title">
+  <div class="viewer-header"><strong id="project-viewer-title">Project photos</strong><button type="button" data-viewer-close aria-label="Close photo viewer" autofocus>×</button></div>
+  <div class="viewer-stage">
+    <button type="button" data-viewer-prev aria-label="Previous photo">‹</button>
+    <img data-viewer-image alt="">
+    <button type="button" data-viewer-next aria-label="Next photo">›</button>
+  </div>
+  <p class="viewer-caption" aria-live="polite" data-viewer-caption></p>
+</dialog>
+<script>
+(() => {
+  const section = document.getElementById('home-projects');
+  const dialog = document.getElementById('project-viewer');
+  const image = dialog.querySelector('[data-viewer-image]');
+  const caption = dialog.querySelector('[data-viewer-caption]');
+  const prev = dialog.querySelector('[data-viewer-prev]');
+  const next = dialog.querySelector('[data-viewer-next]');
+  const originals = Array.from(section.querySelectorAll('.project-group:not([aria-hidden]) article.home-project'));
+  const photos = [];
+  const starts = [];
+  originals.forEach(project => {
+    starts.push(photos.length);
+    const title = project.querySelector('h3')?.textContent.trim() || '';
+    project.querySelectorAll('.gallery-photo:not([data-loop-photo]) img').forEach(img => {
+      photos.push({src:img.getAttribute('src'), alt:img.alt, title, trigger:img.closest('button')});
+    });
+  });
+  let index = 0;
+  let returnTo = null;
+  function render(i) {
+    index = (i + photos.length) % photos.length;
+    const photo = photos[index];
+    image.src = photo.src;
+    image.alt = photo.alt || photo.title || 'Project photo';
+    caption.textContent = [photo.title, photo.alt, (index + 1) + ' / ' + photos.length].filter(Boolean).join(' · ');
+    prev.disabled = next.disabled = photos.length < 2;
+  }
+  section.addEventListener('click', event => {
+    const button = event.target.closest('.project-photo-open');
+    if (!button || !photos.length || dialog.open) return;
+    const project = button.closest('article');
+    const group = project.closest('.project-group');
+    const projectIndex = Array.from(group.querySelectorAll('article.home-project')).indexOf(project);
+    const figures = Array.from(project.querySelectorAll('.gallery-photo:not([data-loop-photo])'));
+    const figure = button.closest('figure');
+    const photoIndex = figure.hasAttribute('data-loop-photo') ? 0 : figures.indexOf(figure);
+    if (projectIndex < 0 || photoIndex < 0) return;
+    const i = starts[projectIndex] + photoIndex;
+    if (!photos[i]) return;
+    returnTo = group.hasAttribute('aria-hidden') || figure.hasAttribute('data-loop-photo') ? section.querySelector('.project-lane') : button;
+    render(i);
+    section.setAttribute('data-viewing','');
+    dialog.showModal();
+  });
+  prev.addEventListener('click', () => render(index - 1));
+  next.addEventListener('click', () => render(index + 1));
+  dialog.querySelector('[data-viewer-close]').addEventListener('click', () => dialog.close());
+  dialog.addEventListener('click', event => { if (event.target === dialog) { const r = dialog.getBoundingClientRect(); if (event.clientX < r.left || event.clientX > r.right || event.clientY < r.top || event.clientY > r.bottom) dialog.close(); } });
+  dialog.addEventListener('keydown', event => {
+    if (event.key === 'ArrowLeft' || event.key === 'ArrowRight') {
+      event.preventDefault(); render(index + (event.key === 'ArrowRight' ? 1 : -1));
+    }
+  });
+  dialog.addEventListener('close', () => {
+    section.removeAttribute('data-viewing');
+    returnTo?.focus({preventScroll:true});
+  });
+})();
+</script>
 <script>
 (() => {
   const frames = Array.from(document.querySelectorAll('[data-home-project-slideshow]'));
@@ -42,6 +130,7 @@
   let timer;
 
   function advancePhotos() {
+    if (document.getElementById('home-projects').hasAttribute('data-viewing')) return;
     for (const frame of frames) {
       const width = frame.clientWidth;
       if (!width || frame.matches(':focus-within, :active') || (canHover.matches && frame.matches(':hover'))) continue;
