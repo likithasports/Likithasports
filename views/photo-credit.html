@@ -1,3 +1,6 @@
 {% if s.photoCredit %}
-<small class="photo-credit">Example photo by <a href="{{ s.photoCredit.source }}">{{ s.photoCredit.author }}</a>{% if s.photoCredit.license %} · <a href="{{ s.photoCredit.license }}">CC BY 2.0</a> · resized{% endif %}</small>
+<details class="photo-credit">
+  <summary style="cursor:pointer;width:fit-content">Image info</summary>
+  <span>Reference photograph: <a href="{{ s.photoCredit.source }}">{{ s.photoCredit.author }}</a>{% if s.photoCredit.license %} · <a href="{{ s.photoCredit.license }}">CC BY 2.0</a> · resized{% endif %}</span>
+</details>
 {% endif %}
