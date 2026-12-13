@@ -3,7 +3,7 @@ const nunjucks = require('nunjucks');
 const defaults = require('./views/defaults.json');
 const env = nunjucks.configure(path.join(__dirname, 'views'), {autoescape: true});
 const categories = {court: 'Courts', field: 'Turfs & tracks', facility: 'Facilities'};
-const sections = {'about-us': 'About us', team: 'Team', projects: 'Projects', clients: 'Clients', testimonials: 'Testimonials', contact: 'Contact'};
+const sections = {'about-us': 'About us', team: 'Team', projects: 'Projects', clients: 'Clients', testimonials: 'Testimonials', blog: 'Blog', contact: 'Contact'};
 const publicOrigin = 'https://www.likithasports.in';
 const servicePhotos = new Map([
   ['basketball.webp', {
@@ -52,7 +52,9 @@ function render(url, data) {
   if (pathname === '/api/services') return {json: {services: matches, count: matches.length}};
   const section = pathname.slice(1);
   const detail = services.find(s => pathname === '/services/' + s.slug);
-  const isSection = Object.hasOwn(sections, section);
+  const blogPosts = (data.blogPosts || []).filter(p => p.published);
+  const blogPost = blogPosts.find(p => pathname === '/blog/' + p.slug);
+  const isSection = Object.hasOwn(sections, section) || Boolean(blogPost);
   if (pathname && !detail && !isSection) return {status: 404, text: 'Page not found'};
   const slides = data.slides.map(s => ({...s, image: imageUrl(s.image), example: Boolean(servicePhotos.get(s.image))}));
   const related = detail ? services.filter(s => s !== detail).sort((a,b) =>
@@ -79,7 +81,8 @@ function render(url, data) {
     logo: data.logo ? imageUrl(data.logo) : '/logo.png?v=2', categories, services, query, category,
     count: matches.length, detail, selected: detail?.slug, related,
     number: String(services.indexOf(detail) + 1).padStart(2, '0'),
-    section: isSection ? section + '.html' : null, title: detail?.title || sections[section],
+    section: blogPost ? 'blog.html' : isSection ? section + '.html' : null, title: blogPost?.title || detail?.title || sections[section],
+    blogPosts, blogPost, metaDescription: blogPost?.summary || (section === 'blog' ? 'Sports infrastructure insights, court construction and maintenance guidance from Likitha Sports.' : undefined),
     revision: data.revision,
     intro: data.pageIntros?.[section] || defaults.pageIntros[section],
     entries: section === 'clients' ? entries.filter(entry => !entry.image) : entries,
@@ -99,6 +102,9 @@ function render(url, data) {
   return {html};
 }
 function verify() {
+  const blog = {slug:'sample-article',title:'Sample article',summary:'Sample summary',body:'Sample content',published:true};
+  const sample = {...defaults,blogPosts:[blog,{...blog,slug:'private-draft',published:false}]};
+  if (!render(new URL('/blog/sample-article','http://localhost'),sample).html.includes('Sample content') || render(new URL('/blog/private-draft','http://localhost'),sample).status !== 404 || !sitemap(sample).includes('/blog/sample-article') || sitemap(sample).includes('/blog/private-draft')) throw Error('Blog routing or publishing check failed');
   for (const route of ['/', ...Object.keys(sections).map(s => '/' + s), ...defaults.services.map(s => '/services/' + s.slug)]) {
     if (!render(new URL(route, 'http://localhost'), defaults).html.includes('</html>')) throw Error('Invalid template ' + route);
   }
@@ -106,6 +112,7 @@ function verify() {
 function sitemap(data) {
   const paths = ['/', ...Object.keys(sections).map(section => '/' + section)];
   paths.push(...data.services.filter(service => service.published !== false).map(service => '/services/' + service.slug));
+  paths.push(...(data.blogPosts || []).filter(p => p.published).map(p => '/blog/' + p.slug));
   const entries = paths.map(route => `  <url><loc>${publicOrigin}${route}</loc></url>`).join('\n');
   return `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${entries}\n</urlset>\n`;
 }
