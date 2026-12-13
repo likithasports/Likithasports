@@ -15,7 +15,6 @@
 .client-showcase.is-moving .client-logo-card { transition: transform .25s ease, box-shadow .25s ease; }
 .client-showcase.is-moving .client-logo-card:hover { transform: translateY(-3px); box-shadow: 0 6px 18px #0b1e5515; }
 .client-logo-control { display: block; margin: 14px auto 0; padding: 7px 16px; background: white; color: var(--navy); border: 1px solid var(--line); border-radius: 20px; font-size: 13px; }
-.client-logo-control[data-icon-only] { width:44px; height:44px; padding:0; font-size:18px; line-height:1; }
 .client-logo-control[hidden], .client-logo-grid[hidden] { display: none !important; }
 @keyframes client-logo-scroll { to { transform: translateX(-50%); } }
 @media (prefers-reduced-motion: reduce) {
@@ -37,7 +36,7 @@
       </div>
     </div>
   </div>
-  <button type="button" class="client-logo-control" aria-label="Pause logo animation" hidden{% if not section %} data-icon-only{% endif %}>{% if section == "clients.html" %}Pause logo animation{% else %}Ⅱ{% endif %}</button>
+  {% if section == "clients.html" %}<button type="button" class="client-logo-control" aria-label="Pause logo animation" hidden>Pause logo animation</button>{% endif %}
 </div></section>
 <script>
 (() => {
@@ -58,20 +57,20 @@
     if (motion.matches || !viewport.clientWidth) {
       showcase.classList.remove('is-moving');
       copy.hidden = true;
-      control.hidden = true;
+      if (control) control.hidden = true;
       return;
     }
     showcase.style.setProperty('--logo-window-width', viewport.clientWidth + 'px');
     showcase.classList.add('is-moving');
     copy.hidden = false;
-    control.hidden = false;
+    if (control) control.hidden = false;
     showcase.style.setProperty('--logo-duration', Math.max(18, logos.getBoundingClientRect().width / 38) + 's');
   }
-  control.addEventListener('click', () => {
+  control?.addEventListener('click', () => {
     const paused = showcase.classList.toggle('is-paused');
     const label = paused ? 'Resume logo animation' : 'Pause logo animation';
     control.setAttribute('aria-label', label);
-    control.textContent = control.hasAttribute('data-icon-only') ? (paused ? '▶' : 'Ⅱ') : label;
+    control.textContent = label;
   });
   motion.addEventListener('change', layout);
   window.addEventListener('resize', layout, {passive: true});
