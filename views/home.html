@@ -187,6 +187,27 @@
 @media(prefers-reduced-motion:reduce) { 
   #navigation > a { transition:none; }
 }
+
+/* Landing page sports service cards */
+#solutions { background:linear-gradient(180deg,#fff,#f5f8fc); }
+#service-cards > .card { display:flex; flex-direction:column; border-radius:12px; box-shadow:0 4px 18px #0b1e5510; transition:transform .3s,box-shadow .3s,border-color .3s; }
+#service-cards > .card[hidden] { display:none; }
+#service-cards .card-image { border-bottom:3px solid var(--green); }
+#service-cards .card-image img { transition:transform .55s ease; }
+#service-cards .card-body { flex:1; display:flex; flex-direction:column; }
+#service-cards .card-body > a { margin-top:auto; padding:11px 14px; border:1px solid var(--line); border-radius:7px; background:var(--pale); }
+#service-cards .card-body > a:hover { background:var(--navy); color:white; }
+#service-cards .card-body > a:hover span { color:white; }
+@media (hover:hover) and (pointer:fine) {
+  #service-cards > .card:hover { transform:translateY(-5px); border-color:var(--green); box-shadow:0 12px 28px #0b1e5521; }
+  #service-cards > .card:hover .card-image img { transform:scale(1.06); }
+}
+@keyframes service-card-rise { from { opacity:.65; translate:0 16px; } to { opacity:1; translate:0 0; } }
+#service-cards > .card.reveal { animation:service-card-rise .55s ease both; }
+@media (prefers-reduced-motion:reduce) {
+  #service-cards > .card.reveal { animation:none; }
+  #service-cards > .card:hover,#service-cards > .card:hover .card-image img { transform:none; }
+}
 </style></head>
 <body><a class="skip" href="#main">Skip to content</a>
 <div class="topbar"><div class="wrap"><span>SPORTS SURFACES & SPORTS SUPPLIERS</span><span class="location">Built for schools. Academies. Communities.</span><a href="tel:+919143520099">Call +91 91435 20099 ↗</a></div></div>
