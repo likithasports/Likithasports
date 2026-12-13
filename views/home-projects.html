@@ -4,33 +4,9 @@
   {% if photo.alt %}<figcaption>{{ photo.alt }}</figcaption>{% endif %}
 </figure>
 {% endmacro %}
-<style>
-/* Homepage-only sports-inspired project presentation; preserve image geometry. */
-#home-projects{position:relative;isolation:isolate;overflow:hidden;background:linear-gradient(145deg,#fff 12%,#f3f6fa 100%)}
-#home-projects:before{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;opacity:.45;background:repeating-linear-gradient(135deg,transparent 0 86px,#dfe7ef 87px 88px,transparent 89px 176px);mask-image:linear-gradient(90deg,transparent 35%,#000)}
-#home-projects .project-heading{display:flex;align-items:flex-end;justify-content:space-between;flex-wrap:wrap;gap:16px}
-#home-projects .project-heading .eyebrow{margin:0 0 10px}
-#home-projects .project-heading h2{margin:0}
-#home-projects .project-motion{padding:8px 15px;border:1px solid var(--line);border-radius:999px;background:#fff;color:var(--navy);font-weight:700;font-size:13px}
-#home-projects .project-motion:hover{border-color:var(--darkgreen)}
-#home-projects .project-lane{padding:10px 0 22px}
-#home-projects .project-group{gap:22px;padding-right:22px}
-#home-projects .home-project{position:relative;background:#fff;border-radius:12px;box-shadow:0 4px 16px #0b1e5510;outline:1px solid var(--line);padding-bottom:12px;transition:box-shadow .35s,outline-color .35s}
-#home-projects .home-project-frame,#home-projects .project-placeholder{border-radius:12px 12px 0 0}
-#home-projects .home-project-frame .gallery-photo img{background:linear-gradient(145deg,#f7f9fc,#e9eef5);object-fit:contain}
-#home-projects .home-project-frame .gallery-photo figcaption{background:var(--navy);border-top:2px solid var(--green);font-size:12px}
-#home-projects .home-project h3{margin:12px 14px 4px;font-size:18px;line-height:1.35}
-#home-projects .home-project .project-description{margin:4px 14px 0;font-size:14px}
-#home-projects .home-project:after{content:"";position:absolute;bottom:0;left:14px;right:14px;height:3px;background:var(--green);border-radius:2px;transform:scaleX(.18);transform-origin:left;transition:transform .35s;pointer-events:none}
-#home-projects .home-project:focus-within{outline-color:var(--darkgreen);box-shadow:0 8px 22px #0b1e5520}
-#home-projects .home-project:focus-within:after{transform:scaleX(1)}
-@media(hover:hover){#home-projects .home-project:hover{outline-color:var(--darkgreen);box-shadow:0 8px 22px #0b1e5520}#home-projects .home-project:hover:after{transform:scaleX(1)}}
-#home-projects[data-motion-paused] .project-track{animation-play-state:paused}
-@media(prefers-reduced-motion:reduce){#home-projects .home-project,#home-projects .home-project:after{transition:none}#home-projects .project-group{padding-right:0}}
-</style>
 <section class="section" id="home-projects" aria-labelledby="home-projects-heading">
   <div class="wrap">
-    <div class="section-head project-heading"><div><p class="eyebrow">Our work</p><h2 id="home-projects-heading">Projects</h2></div><button type="button" class="project-motion" aria-pressed="false" hidden>Pause animation</button></div>
+    <div class="section-head"><h2 id="home-projects-heading">Projects</h2></div>
     <div class="project-lane" role="region" tabindex="0" aria-label="Scrolling projects">
       <div class="project-track" style="animation-duration: {{ (projectCards.length if projectCards.length > 5 else 5) * 6.4 }}s">
       {% for copy in [0, 1] %}
@@ -59,9 +35,7 @@
 <script>
 (() => {
   const frames = Array.from(document.querySelectorAll('[data-home-project-slideshow]'));
-  const section = document.getElementById('home-projects');
-  const motionButton = section.querySelector('.project-motion');
-  let paused = false;
+  if (!frames.length) return;
 
   const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
   const canHover = window.matchMedia('(hover: hover)');
@@ -82,17 +56,9 @@
 
   function schedule() {
     clearInterval(timer);
-    motionButton.hidden = reducedMotion.matches;
-    if (frames.length && !paused && !document.hidden && !reducedMotion.matches) timer = setInterval(advancePhotos, 4000);
+    if (!document.hidden && !reducedMotion.matches) timer = setInterval(advancePhotos, 4000);
   }
 
-  motionButton.addEventListener('click', () => {
-    paused = !paused;
-    section.toggleAttribute('data-motion-paused', paused);
-    motionButton.setAttribute('aria-pressed', String(paused));
-    motionButton.textContent = paused ? 'Resume animation' : 'Pause animation';
-    schedule();
-  });
   reducedMotion.addEventListener('change', schedule);
   document.addEventListener('visibilitychange', schedule);
   schedule();
