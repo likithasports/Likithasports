@@ -12,8 +12,8 @@
 .client-showcase.is-moving .client-logo-card { flex: 0 0 clamp(128px, 15vw, 180px); }
 .client-showcase.is-moving:hover .client-logo-track,
 .client-showcase.is-paused .client-logo-track { animation-play-state: paused; }
-.client-logo-card { transition: transform .25s ease, box-shadow .25s ease; }
-.client-logo-card:hover { transform: translateY(-3px); box-shadow: 0 6px 18px #0b1e5515; }
+.client-showcase.is-moving .client-logo-card { transition: transform .25s ease, box-shadow .25s ease; }
+.client-showcase.is-moving .client-logo-card:hover { transform: translateY(-3px); box-shadow: 0 6px 18px #0b1e5515; }
 .client-logo-control { display: block; margin: 14px auto 0; padding: 7px 16px; background: white; color: var(--navy); border: 1px solid var(--line); border-radius: 20px; font-size: 13px; }
 .client-logo-control[hidden], .client-logo-grid[hidden] { display: none !important; }
 @keyframes client-logo-scroll { to { transform: translateX(-50%); } }
@@ -25,7 +25,7 @@
   .client-logo-card:hover { transform: none; }
 }
 </style>
-<section class="section"><div class="wrap client-logo-wrap client-showcase" data-client-showcase>
+<section class="section"><div class="wrap client-logo-wrap client-showcase" {% if section == "clients.html" %}data-client-showcase{% endif %}>
   {% if not section %}<div class="section-head"><div><h2>Our Clients</h2></div></div>{% endif %}
   <div class="client-logo-window" role="region" aria-label="Client logos">
     <div class="client-logo-track">
@@ -36,7 +36,7 @@
       </div>
     </div>
   </div>
-  <button type="button" class="client-logo-control" hidden>Pause logo animation</button>
+  {% if section == "clients.html" %}<button type="button" class="client-logo-control" hidden>Pause logo animation</button>{% endif %}
 </div></section>
 <script>
 (() => {
