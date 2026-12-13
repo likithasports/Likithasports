@@ -1,4 +1,4 @@
-<section class="page-intro"><div class="wrap"><p class="eyebrow">Likitha Sports</p><h1>{{ intro.title }}</h1><p>{{ intro.description }}</p></div></section>
+{% if section == "clients.html" %}<section class="page-intro"><div class="wrap"><p class="eyebrow">Likitha Sports</p><h1>{{ intro.title }}</h1><p>{{ intro.description }}</p></div></section>{% endif %}
 {% if clientLogos.length %}
 <style>
 .client-showcase { --logo-gap: clamp(12px, 2vw, 24px); }
@@ -26,6 +26,7 @@
 }
 </style>
 <section class="section"><div class="wrap client-logo-wrap client-showcase" data-client-showcase>
+  {% if not section %}<div class="section-head"><div><h2>Our Clients</h2></div></div>{% endif %}
   <div class="client-logo-window" role="region" aria-label="Client logos">
     <div class="client-logo-track">
       <div class="client-logo-grid">
@@ -75,4 +76,4 @@
 })();
 </script>
 {% endif %}
-{% if entries.length %}{% include "page-entries.html" %}{% endif %}
+{% if section == "clients.html" and entries.length %}{% include "page-entries.html" %}{% endif %}
