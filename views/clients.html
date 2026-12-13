@@ -1,11 +1,78 @@
 <section class="page-intro"><div class="wrap"><p class="eyebrow">Likitha Sports</p><h1>{{ intro.title }}</h1><p>{{ intro.description }}</p></div></section>
 {% if clientLogos.length %}
-<section class="section"><div class="wrap client-logo-wrap">
-  <div class="client-logo-grid" role="region" aria-label="Client logos">
-    {% for logo in clientLogos %}
-    <img src="{{ logo.image | imageUrl }}" alt="{{ logo.alt }}" width="150" height="150" loading="lazy">
-    {% endfor %}
+<style>
+.client-showcase { --logo-gap: clamp(12px, 2vw, 24px); }
+.client-showcase .client-logo-grid { max-width: none; gap: var(--logo-gap); grid-template-columns: repeat(auto-fit, minmax(110px, 1fr)); }
+.client-showcase .client-logo-card { display: grid; place-items: center; min-height: 150px; padding: 14px; border: 1px solid var(--line); border-radius: 12px; background: #fff; box-shadow: 0 3px 12px #0b1e5509; }
+.client-showcase .client-logo-card img { width: 100%; max-width: 150px; height: auto; aspect-ratio: 1; object-fit: contain; }
+.client-logo-window { overflow: hidden; padding-block: 8px; }
+.client-showcase.is-moving .client-logo-window { mask-image: linear-gradient(to right, transparent, #000 3%, #000 97%, transparent); }
+.client-showcase.is-moving .client-logo-track { display: flex; width: max-content; animation: client-logo-scroll var(--logo-duration, 35s) linear infinite; }
+.client-showcase.is-moving .client-logo-grid { display: flex; flex: none; width: max-content; min-width: var(--logo-window-width); gap: var(--logo-gap); padding-right: var(--logo-gap); margin: 0; justify-content: space-around; }
+.client-showcase.is-moving .client-logo-card { flex: 0 0 clamp(128px, 15vw, 180px); }
+.client-showcase.is-moving:hover .client-logo-track,
+.client-showcase.is-paused .client-logo-track { animation-play-state: paused; }
+.client-logo-card { transition: transform .25s ease, box-shadow .25s ease; }
+.client-logo-card:hover { transform: translateY(-3px); box-shadow: 0 6px 18px #0b1e5515; }
+.client-logo-control { display: block; margin: 14px auto 0; padding: 7px 16px; background: white; color: var(--navy); border: 1px solid var(--line); border-radius: 20px; font-size: 13px; }
+.client-logo-control[hidden], .client-logo-grid[hidden] { display: none !important; }
+@keyframes client-logo-scroll { to { transform: translateX(-50%); } }
+@media (prefers-reduced-motion: reduce) {
+  .client-showcase.is-moving .client-logo-window { mask-image: none; }
+  .client-showcase.is-moving .client-logo-track { display: block; width: auto; animation: none; }
+  .client-showcase.is-moving .client-logo-grid:not([aria-hidden]) { display: grid; width: auto; min-width: 0; padding: 0; }
+  .client-showcase .client-logo-grid[aria-hidden], .client-logo-control { display: none !important; }
+  .client-logo-card:hover { transform: none; }
+}
+</style>
+<section class="section"><div class="wrap client-logo-wrap client-showcase" data-client-showcase>
+  <div class="client-logo-window" role="region" aria-label="Client logos">
+    <div class="client-logo-track">
+      <div class="client-logo-grid">
+        {% for logo in clientLogos %}
+        <div class="client-logo-card"><img src="{{ logo.image | imageUrl }}" alt="{{ logo.alt }}" width="150" height="150" loading="lazy"></div>
+        {% endfor %}
+      </div>
+    </div>
   </div>
+  <button type="button" class="client-logo-control" hidden>Pause logo animation</button>
 </div></section>
+<script>
+(() => {
+  const showcase = document.querySelector('[data-client-showcase]');
+  if (!showcase) return;
+  const viewport = showcase.querySelector('.client-logo-window');
+  const track = showcase.querySelector('.client-logo-track');
+  const logos = track.querySelector('.client-logo-grid');
+  const control = showcase.querySelector('.client-logo-control');
+  const motion = window.matchMedia('(prefers-reduced-motion: reduce)');
+  if (logos.children.length < 2) return;
+  const copy = logos.cloneNode(true);
+  copy.setAttribute('aria-hidden', 'true');
+  copy.hidden = true;
+  copy.querySelectorAll('img').forEach(img => { img.alt = ''; img.loading = 'eager'; });
+  track.appendChild(copy);
+  function layout() {
+    if (motion.matches || !viewport.clientWidth) {
+      showcase.classList.remove('is-moving');
+      copy.hidden = true;
+      control.hidden = true;
+      return;
+    }
+    showcase.style.setProperty('--logo-window-width', viewport.clientWidth + 'px');
+    showcase.classList.add('is-moving');
+    copy.hidden = false;
+    control.hidden = false;
+    showcase.style.setProperty('--logo-duration', Math.max(18, logos.getBoundingClientRect().width / 38) + 's');
+  }
+  control.addEventListener('click', () => {
+    const paused = showcase.classList.toggle('is-paused');
+    control.textContent = paused ? 'Resume logo animation' : 'Pause logo animation';
+  });
+  motion.addEventListener('change', layout);
+  window.addEventListener('resize', layout, {passive: true});
+  layout();
+})();
+</script>
 {% endif %}
 {% if entries.length %}{% include "page-entries.html" %}{% endif %}
