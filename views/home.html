@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>{% if title %}{{ title }} | {% endif %}Likitha Sports | Sports Surfaces & Infrastructure</title>
+<title>{% if seoTitle %}{{ seoTitle }}{% else %}{% if title %}{{ title }} | {% endif %}Likitha Sports | Sports Surfaces & Infrastructure{% endif %}</title>
 <meta name="description" content="{{ metaDescription or 'Sports surfaces, courts, turfs and infrastructure for schools, academies and communities. Build your next sports space with Likitha Sports.' }}">
 <link rel="canonical" href="{{ canonical }}">
 <meta name="theme-color" content="#0B1E55"><link rel="icon" href="{{ logo }}" type="image/png">
