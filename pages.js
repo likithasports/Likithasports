@@ -65,8 +65,8 @@ function render(url, data) {
   }
   const entries = data.entries?.[section] || [];
   const photos = data.galleries?.[section] || [];
-  const clientLogos = section === 'clients'
-    ? entries.filter(entry => entry.image).map(entry => ({image:entry.image, alt:entry.alt || entry.name})).concat(photos)
+  const clientLogos = !pathname || section === 'clients'
+    ? (data.entries?.clients || []).filter(entry => entry.image).map(entry => ({image:entry.image, alt:entry.alt || entry.name})).concat(data.galleries?.clients || [])
     : [];
   const emblemIndex = clientLogos.findIndex(logo => logo.image === '/media/a27f60b10c9ef7be6c798000f36356fb.webp');
   if (emblemIndex > 0) {
