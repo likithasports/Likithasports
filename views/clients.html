@@ -4,7 +4,7 @@
 .client-showcase { --logo-gap: clamp(12px, 2vw, 24px); }
 .client-showcase .client-logo-grid { max-width: none; gap: var(--logo-gap); grid-template-columns: repeat(auto-fit, minmax(110px, 1fr)); }
 .client-showcase .client-logo-card { display: grid; place-items: center; min-height: 150px; padding: 14px; border: 1px solid var(--line); border-radius: 12px; background: #fff; box-shadow: 0 3px 12px #0b1e5509; }
-.client-showcase .client-logo-card img { width: 100%; max-width: 150px; height: auto; aspect-ratio: 1; object-fit: contain; }
+.client-showcase .client-logo-card img { width: 100%; max-width: 150px; height: auto; aspect-ratio: auto; max-height: 150px; object-fit: contain; }
 .client-logo-window { overflow: hidden; padding-block: 8px; }
 .client-showcase.is-moving .client-logo-window { mask-image: linear-gradient(to right, transparent, #000 3%, #000 97%, transparent); }
 .client-showcase.is-moving .client-logo-track { display: flex; width: max-content; animation: client-logo-scroll var(--logo-duration, 35s) linear infinite; }
@@ -31,7 +31,7 @@
     <div class="client-logo-track">
       <div class="client-logo-grid">
         {% for logo in clientLogos %}
-        <div class="client-logo-card"><img src="{{ logo.image | imageUrl }}" alt="{{ logo.alt }}" width="150" height="150" loading="lazy"></div>
+        <div class="client-logo-card"><img src="{{ logo.image | imageUrl | variant(150) }}" srcset="{{ logo.image | imageUrl | srcset([150, 300]) }}" sizes="150px" decoding="async" alt="{{ logo.alt or 'Likitha Sports client logo' }}" width="150" height="150" loading="lazy"></div>
         {% endfor %}
       </div>
     </div>
@@ -51,7 +51,6 @@
   const copy = logos.cloneNode(true);
   copy.setAttribute('aria-hidden', 'true');
   copy.hidden = true;
-  copy.querySelectorAll('img').forEach(img => { img.alt = ''; img.loading = 'eager'; });
   track.appendChild(copy);
   function layout() {
     if (motion.matches || !viewport.clientWidth) {

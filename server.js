@@ -5,11 +5,16 @@ const pages = require('./pages');
 const cms = require('./cms');
 const storage = require('./storage');
 const dashboard = fs.readFileSync(path.join(__dirname, 'views/dashboard.html'));
-async function route(req, res) {
-  const url = new URL(req.url, 'http://localhost');
+async function route(req, res, requestPath = req.url) {
+  const url = new URL(requestPath, 'http://localhost');
   const pathname = url.pathname;
   if (pathname.startsWith('/api/admin/') || pathname.startsWith('/media/')) return cms.handle(req,res,pathname);
   if (!['GET','HEAD'].includes(req.method)) return {status:405, allow:'GET, HEAD'};
+  if (pathname.startsWith('/images/')) {
+    const result = await require('./images').serve(pathname, src => route(req, res, src));
+    if (result.bytes) res.setHeader('Vercel-CDN-Cache-Control','public, max-age=86400');
+    return result;
+  }
   if (/^\/dashboard(?:\/(?:setup|images|homepage|about-us|team|projects|clients|testimonials|services|carousel|blog))?\/?$/.test(pathname)) {
     res.setHeader('Cache-Control','no-store');
     res.setHeader('X-Robots-Tag','noindex, nofollow');
@@ -37,7 +42,11 @@ async function route(req, res) {
     res.setHeader('Cache-Control','public, max-age=86400');
     return {bytes:await fs.promises.readFile(path.join(__dirname,'assets/logo-transparent.png')),type:'image/png'};
   }
-  return pages.render(url,await storage.content());
+  const result = pages.render(url,await storage.content());
+  if (result.html && !result.status && !url.search) {
+    res.setHeader('Vercel-CDN-Cache-Control','public, max-age=30, stale-while-revalidate=60');
+  }
+  return result;
 }
 async function handler(req,res) {
   res.setHeader('X-Content-Type-Options','nosniff');

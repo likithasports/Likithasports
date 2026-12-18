@@ -25,7 +25,10 @@ function imageUrl(value) {
   if (servicePhotos.has(value)) return '/service-photos/' + value;
   return value.startsWith('/media/') ? value : 'https://www.likithasports.in/assets/home/' + value;
 }
+const {variant, srcset} = require('./images');
 env.addFilter('imageUrl', imageUrl);
+env.addFilter('variant', variant);
+env.addFilter('srcset', srcset);
 env.addFilter('pad', n => String(n).padStart(2, '0'));
 
 function aboutProfileIndexes(cards) {
@@ -55,8 +58,8 @@ function render(url, data) {
   const blogPosts = (data.blogPosts || []).filter(p => p.published);
   const blogPost = blogPosts.find(p => pathname === '/blog/' + p.slug);
   const isSection = Object.hasOwn(sections, section) || Boolean(blogPost);
-  if (pathname && !detail && !isSection) return {status: 404, text: 'Page not found'};
-  const slides = data.slides.map(s => ({...s, image: imageUrl(s.image), example: Boolean(servicePhotos.get(s.image))}));
+  if (pathname && !detail && !isSection) return {status: 404, html: env.render('404.html')};
+  const slides = data.slides.map(s => ({...s, image: variant(imageUrl(s.image), 1200), srcset: srcset(imageUrl(s.image), [480, 900, 1200, 1600]), alt: s.alt?.trim() || s.title, example: Boolean(servicePhotos.get(s.image))}));
   const related = detail ? services.filter(s => s !== detail).sort((a,b) =>
     Number(b.category === detail.category) - Number(a.category === detail.category)).slice(0,3) : [];
   const projectCards = [];
@@ -75,15 +78,34 @@ function render(url, data) {
     const [emblem] = clientLogos.splice(emblemIndex, 1);
     clientLogos.unshift(emblem);
   }
+  const canonical = blogPost?.canonicalUrl || publicOrigin + (pathname || '/');
+  const title = blogPost?.title || detail?.title || sections[section];
+  const pageTitle = blogPost?.seoTitle || (title ? title + ' | ' : '') + 'Likitha Sports | Sports Surfaces & Infrastructure';
+  const metaDescription = blogPost?.summary || detail?.summary || (section === 'blog'
+    ? 'Sports infrastructure insights, court construction and maintenance guidance from Likitha Sports.'
+    : data.pageIntros?.[section]?.description) || 'Sports surfaces, courts, turfs and infrastructure for schools, academies and communities. Build your next sports space with Likitha Sports.';
+  const logo = data.logo ? imageUrl(data.logo) : '/logo.png';
+  const cover = blogPost?.image ? blogPost : detail?.image ? detail : data.slides[0];
+  const socialImage = new URL(cover?.image ? imageUrl(cover.image) : logo, publicOrigin).href;
+  const organization = {'@type':'Organization', '@id':publicOrigin + '/#organization',
+    name:'Likitha Sports', url:publicOrigin + '/', logo:new URL(logo, publicOrigin).href};
+  const website = {'@type':'WebSite', '@id':publicOrigin + '/#website', name:organization.name,
+    url:organization.url, publisher:{'@id':organization['@id']}};
+  const page = {'@type':blogPost ? 'BlogPosting' : 'WebPage', url:canonical, name:pageTitle,
+    description:metaDescription, image:socialImage, isPartOf:{'@id':website['@id']},
+    ...(blogPost && {headline:blogPost.title, publisher:{'@id':organization['@id']}})};
+  const schema = {'@context':'https://schema.org', '@graph':[organization, website, page]};
   const html = env.render('home.html', {
-    canonical: blogPost?.canonicalUrl || publicOrigin + (pathname || '/'),
-    seoTitle: blogPost?.seoTitle,
+    canonical, title, pageTitle, metaDescription, socialImage,
+    socialAlt: cover?.alt || cover?.title || 'Likitha Sports',
+    schemaJson: JSON.stringify(schema).replaceAll('<', '\\u003c'),
+    analyticsId: /^G-[A-Z0-9]+$/.test(process.env.GA_MEASUREMENT_ID) ? process.env.GA_MEASUREMENT_ID : null,
     hero: data.hero, slides, slidesJson: JSON.stringify(slides).replaceAll('<', '\\u003c'),
-    logo: data.logo ? imageUrl(data.logo) : '/logo.png?v=2', categories, services, query, category,
+    logo, categories, services, query, category,
     count: matches.length, detail, selected: detail?.slug, related,
     number: String(services.indexOf(detail) + 1).padStart(2, '0'),
-    section: blogPost ? 'blog.html' : isSection ? section + '.html' : null, title: blogPost?.title || detail?.title || sections[section],
-    blogPosts, blogPost, metaDescription: blogPost?.summary || (section === 'blog' ? 'Sports infrastructure insights, court construction and maintenance guidance from Likitha Sports.' : undefined),
+    section: blogPost ? 'blog.html' : isSection ? section + '.html' : null,
+    blogPosts, blogPost,
     revision: data.revision,
     intro: data.pageIntros?.[section] || defaults.pageIntros[section],
     entries: section === 'clients' ? entries.filter(entry => !entry.image) : entries,

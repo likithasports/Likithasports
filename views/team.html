@@ -10,7 +10,7 @@
     <figure class="feature-box about-photo">
       <div class="about-photo-frame">
         {% if member.image %}
-        <img src="{{ member.image | imageUrl }}" alt="{{ member.alt or name }}" width="600" height="600" loading="lazy">
+        <img src="{{ member.image | imageUrl | variant(480) }}" srcset="{{ member.image | imageUrl | srcset([300, 480, 900]) }}" sizes="(max-width:720px) 90vw, 350px" decoding="async" alt="{{ member.alt or name }}" width="600" height="600" loading="lazy">
         {% else %}
         <svg aria-hidden="true" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2"><circle cx="24" cy="16" r="7"/><path d="M10 39v-3a14 14 0 0 1 28 0v3"/></svg>
         {% endif %}
