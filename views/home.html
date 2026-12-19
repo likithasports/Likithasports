@@ -200,25 +200,6 @@ window.dataLayer.push({'gtm.start':Date.now(),event:'gtm.js'});
   #navigation > a { transition:none; }
 }
 
-/* Landing page sports service cards */
-#solutions { background:linear-gradient(180deg,#fff,#f5f8fc); }
-#service-cards > .card { display:flex; flex-direction:column; border-radius:12px; box-shadow:0 4px 18px #0b1e5510; transition:transform .3s,box-shadow .3s,border-color .3s; }
-#service-cards > .card[hidden] { display:none; }
-#service-cards .card-image { border-bottom:3px solid var(--green); }
-#service-cards .card-image img { transition:transform .55s ease; }
-#service-cards .card-body { flex:1; display:flex; flex-direction:column; }
-#service-cards .card-body > a { margin-top:auto; padding:11px 14px; border:1px solid var(--line); border-radius:7px; background:var(--pale); }
-@media (hover:hover) and (pointer:fine) {
-  #service-cards > .card:hover { transform:translateY(-5px); border-color:var(--green); box-shadow:0 12px 28px #0b1e5521; }
-  #service-cards > .card:hover .card-image img { transform:scale(1.06); }
-}
-@keyframes service-card-rise { from { opacity:.65; translate:0 16px; } to { opacity:1; translate:0 0; } }
-#service-cards > .card.reveal { animation:service-card-rise .55s ease both; }
-@media (prefers-reduced-motion:reduce) {
-  #service-cards > .card.reveal { animation:none; }
-  #service-cards > .card:hover,#service-cards > .card:hover .card-image img { transform:none; }
-}
-
 .blog-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr)); gap:24px; }
 .blog-card { border:1px solid var(--line); border-radius:12px; overflow:hidden; background:white; box-shadow:0 4px 18px #0b1e5510; }
 .blog-card img { width:100%; aspect-ratio:16/9; object-fit:cover; }
@@ -325,7 +306,11 @@ const options=[...filters.querySelectorAll('button')];
 filters.hidden=new Set(cards.map(card=>card.dataset.category)).size<2;
 for(const button of options){
   const key=button.dataset.filter;
-  button.hidden=key!=='all'&&!cards.some(card=>card.dataset.category===key);
+  const count=cards.filter(card=>key==='all'||card.dataset.category===key).length;
+  button.hidden=count===0;
+  const total=document.createElement('span');
+  total.textContent=count;
+  button.append(total);
   button.onclick=()=>{
     options.forEach(item=>item.setAttribute('aria-pressed',String(item===button)));
     cards.forEach(card=>card.hidden=key!=='all'&&card.dataset.category!==key);

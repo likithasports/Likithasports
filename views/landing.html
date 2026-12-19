@@ -48,9 +48,9 @@
     ['Equipment','M2 14a12 12 0 1 0 24 0 12 12 0 1 0-24 0M2 14h24M14 2v24M6 5q9 9 0 18M22 5q-9 9 0 18']
   ] %}<span><svg width="28" height="28" viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" aria-hidden="true"><path d="{{ item[1] }}"/></svg>{{ item[0] }}</span>{% endfor %}
 </div></div>
-<section class="section" id="solutions"><div class="wrap">
+<section class="section" id="solutions" aria-labelledby="services-heading"><div class="wrap">
   <div class="section-head">
-    <div><p class="eyebrow">Our services</p><h2>Explore by facility</h2></div>
+    <div><p class="eyebrow">Explore by facility</p><h2 id="services-heading">Our services</h2></div>
     <div class="service-filters" role="group" aria-label="Filter services" hidden>
       <button type="button" aria-pressed="true" data-filter="all">All services</button>
       {% for key, label in categories %}<button type="button" data-filter="{{ key }}" aria-pressed="false">{{ label }}</button>{% endfor %}
