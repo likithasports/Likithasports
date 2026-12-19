@@ -37,6 +37,21 @@ function aboutProfileIndexes(cards) {
     .sort((a, b) => Number(active(cards[b])) - Number(active(cards[a])));
 }
 
+function publicTeam(data) {
+  return [
+    ['management','Management Team',data.teamCards ?? defaults.teamCards],
+    ['board','Board Members',data.boardCards ?? defaults.boardCards],
+    ['team','Team',data.staffCards ?? defaults.staffCards]
+  ].map(([id,title,cards]) => ({
+    id,title,
+    cards:cards.map((card,index) => {
+      const name = card.title?.trim() || card.designation?.trim() || card.alt?.trim() || '';
+      const words = name.replace(/^(?:sri|smt)\.?\s+|\s+garu$/gi,'').split(/[.\s]+/).filter(Boolean);
+      const initials = [words[0],words.length>1 ? words.at(-1) : ''].map(w=>w?.[0]).join('').toUpperCase();
+      return {...card,slot:index+1,name,initials};
+    }).filter(card=>card.name || card.image || card.description?.trim())
+  })).filter(group=>group.cards.length);
+}
 function render(url, data) {
   const pathname = url.pathname.replace(/\/+$/, '');
   const query = (url.searchParams.get('q') || '').slice(0, 100);
@@ -116,11 +131,7 @@ function render(url, data) {
       photos: project.photos.filter(photo => photo.image !== '/media/d18c50e38531292c38d4149074dbabe0.jpg')
     })).filter(project => project.photos.length),
     aboutSections: data.aboutSections ?? defaults.aboutSections,
-    teamDivisions: [
-      {id:'management', title:'Management Team', cards:data.teamCards ?? defaults.teamCards},
-      {id:'board', title:'Board Members', cards:data.boardCards ?? defaults.boardCards},
-      {id:'team', title:'Team', cards:data.staffCards ?? defaults.staffCards}
-    ],
+    teamDivisions: section === 'team' ? publicTeam(data) : [],
     photos, hasImages: services.some(s => s.image)
   });
   return {html};

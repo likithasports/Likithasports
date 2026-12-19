@@ -1,32 +1,89 @@
-<section class="page-intro">
-  <div class="wrap"><h1>Team</h1></div>
+<style>
+.people-banner{position:relative;isolation:isolate;overflow:hidden;background:linear-gradient(105deg,#f1f6fc 36%,#e0f4ed)}
+.people-banner .wrap{padding-block:36px}
+.people-banner .eyebrow{margin:0 0 12px}
+.people-banner h1{font-size:clamp(36px,4vw,54px);margin:0 0 22px}
+.people-banner svg{position:absolute;z-index:-1;right:0;height:100%;top:0;width:44%}
+.people-links{display:flex;flex-wrap:wrap;gap:8px}
+.people-links a{padding:8px 16px;border:1px solid #cedaea;background:#fff;color:var(--navy);font-size:14px;font-weight:600;border-radius:30px}
+.people-links a:hover,.people-links a:focus-visible{background:var(--navy);color:#fff}
+.people-section{padding-block:44px 52px}
+.people-section:nth-of-type(odd){background:var(--pale)}
+.people-section h2{scroll-margin-top:24px;text-align:center;margin:0 0 28px}
+.people-section h2:after{content:"";display:block;width:42px;height:4px;border-radius:3px;background:var(--green);margin:12px auto 0}
+.people-grid{display:flex;justify-content:center;gap:24px;flex-wrap:wrap;align-items:flex-start}
+.profile-card{flex:0 1 calc((100% - 48px)/3);max-width:340px;min-width:0;margin:0;border:1px solid var(--line);border-radius:18px;background:#fff;overflow:hidden;text-align:center;box-shadow:0 6px 20px #0b1e550a}
+.portrait{display:grid;place-items:center;position:relative;isolation:isolate;padding-top:22px}
+.portrait:before{content:"";position:absolute;inset:0 0 31%;background:linear-gradient(125deg,#e3effb,#dbf3ed);z-index:-1}
+.portrait img,.profile-initials{display:grid;place-items:center;width:clamp(148px,16vw,192px);height:auto;aspect-ratio:1;object-fit:contain;border:5px solid white;border-radius:20px;background:#f5f8fc;box-shadow:0 4px 14px #0b1e5512}
+.profile-initials{color:white;background:linear-gradient(140deg,#0b1e55,#22538a);font-size:46px;font-weight:bold;letter-spacing:.04em}
+.profile-card figcaption{padding:20px 22px 24px;overflow-wrap:anywhere}
+.profile-card h3{color:var(--navy);font-size:18px;line-height:1.35;margin:0;text-wrap:balance}
+.profile-card .role{font-size:15px;color:var(--darkgreen);font-weight:bold;margin:6px 0 0}
+.profile-card .team-description{border-top:1px solid var(--line);padding-top:15px;margin:16px 0 0;font-size:15px;line-height:1.6;color:#475671}
+.profile-card .team-description:not([data-preview]){text-align:left}
+.profile-card .team-bio-toggle{border:0;background:#eef4fb;border-radius:24px;margin-top:16px;padding:9px 18px}
+.profile-card .team-bio-toggle:hover{background:var(--navy);color:white}
+@media(min-width:651px){.profile-card h3{min-height:2.7em;display:grid;align-items:center}}
+@media(max-width:900px){
+  .profile-card{flex-basis:calc((100% - 24px)/2)}
+  .people-banner svg{width:32%}
+}
+@media(max-width:650px){
+  .people-banner .wrap{padding-block:28px}
+  .people-banner svg{width:28%;height:48%;transform:rotate(-12deg) translate(15%, -24%);mask-image:linear-gradient(90deg,transparent,black 35%)}
+  .people-links{gap:6px}
+  .people-links a{font-size:12px;padding:9px 11px}
+  .people-section{padding-block:30px}
+  .people-grid{gap:18px}
+  .profile-card{flex-basis:100%;max-width:380px}
+  .portrait img,.profile-initials{width:174px}
+}
+</style>
+<section class="people-banner">
+  <svg aria-hidden="true" viewBox="0 0 580 230" preserveAspectRatio="xMaxYMid slice" fill="none">
+    <g transform="rotate(-22 300 115)">
+      <path d="M20 340V232A164 164 0 0 1 184 68H760" stroke="#0b1e55" stroke-width="88"/>
+      <path d="M81 340V232A103 103 0 0 1 184 129H760" stroke="#27bb56" stroke-width="32"/>
+      <path d="M-2 340V232A186 186 0 0 1 184 46H760M20 340V232A164 164 0 0 1 184 68H760M42 340V232A142 142 0 0 1 184 90H760M81 340V232A103 103 0 0 1 184 129H760" stroke="#fff" stroke-opacity=".85" stroke-width="1.6"/>
+      <path d="M288 25v86m7-86v86m93-86v86m7-86v86" stroke="#fff" stroke-width="3"/>
+    </g>
+  </svg>
+  <div class="wrap">
+    <p class="eyebrow">Likitha Sports</p>
+    <h1>Meet our team</h1>
+    {% if teamDivisions.length > 1 %}
+    <nav class="people-links" aria-label="Team sections">
+      {% for division in teamDivisions %}<a href="#{{ division.id }}-heading">{{ division.title }}</a>{% endfor %}
+    </nav>
+    {% endif %}
+  </div>
 </section>
 {% for division in teamDivisions %}
-<section class="section team-division" aria-labelledby="{{ division.id }}-heading">
-  <div class="wrap section-head"><h2 id="{{ division.id }}-heading">{{ division.title }}</h2></div>
-  <div class="wrap feature-grid">
+<section class="people-section" aria-labelledby="{{ division.id }}-heading">
+  <div class="wrap">
+    <h2 id="{{ division.id }}-heading">{{ division.title }}</h2>
+    <div class="people-grid">
     {% for member in division.cards %}
-    {% set name = member.title or (("Board member" if division.id == "board" else division.title ~ " member") ~ " " ~ loop.index) %}
-    <figure class="feature-box about-photo">
-      <div class="about-photo-frame">
+      <figure class="profile-card">
+        <div class="portrait">
         {% if member.image %}
-        <img src="{{ member.image | imageUrl | variant(480) }}" srcset="{{ member.image | imageUrl | srcset([300, 480, 900]) }}" sizes="(max-width:720px) 90vw, 350px" decoding="async" alt="{{ member.alt or name }}" width="600" height="600" loading="lazy">
+          <img src="{{ member.image | imageUrl | variant(480) }}" srcset="{{ member.image | imageUrl | srcset([300,480,900]) }}" sizes="192px" width="480" height="480" decoding="async" alt="{{ member.alt or member.name }}" {% if division.id != 'management' or loop.index > 3 %}loading="lazy"{% endif %}>
         {% else %}
-        <svg aria-hidden="true" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2"><circle cx="24" cy="16" r="7"/><path d="M10 39v-3a14 14 0 0 1 28 0v3"/></svg>
-        {% endif %}
-      </div>
-      <figcaption>
-        <h3>{{ name }}</h3>
-        <div class="team-text-box"><p class="profile-designation">{{ member.designation or "—" }}</p></div>
-        <div class="team-text-box">
-        <p class="team-description" id="{{ division.id }}-description-{{ loop.index }}">{{ member.description or "—" }}</p>
-        {% if member.description %}
-        <button type="button" class="team-bio-toggle" aria-controls="{{ division.id }}-description-{{ loop.index }}" aria-expanded="false" hidden><span>Read more</span><span class="profile-context"> about {{ name }}</span></button>
+          <span class="profile-initials" aria-hidden="true">{{ member.initials or 'LS' }}</span>
         {% endif %}
         </div>
-      </figcaption>
-    </figure>
+        <figcaption>
+          {% if member.name %}<h3>{{ member.name }}</h3>{% endif %}
+          {% if member.designation and member.designation != member.name %}<p class="role">{{ member.designation }}</p>{% endif %}
+          {% if member.description %}
+          <p class="team-description" id="{{ division.id }}-description-{{ member.slot }}">{{ member.description }}</p>
+          <button type="button" class="team-bio-toggle" aria-controls="{{ division.id }}-description-{{ member.slot }}" aria-expanded="false" hidden><span>Read more</span><span class="profile-context"> about {{ member.name }}</span></button>
+          {% endif %}
+        </figcaption>
+      </figure>
     {% endfor %}
+    </div>
   </div>
 </section>
 {% endfor %}

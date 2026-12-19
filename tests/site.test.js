@@ -35,14 +35,14 @@ test('website, dashboard, authenticated publishing and uploaded media', async t 
     assert.equal((await fetch(base+endpoint)).status,200,endpoint);
   }
   const teamBefore = await (await fetch(base+'/team')).text();
-  const [managementAndBoard, staff] = teamBefore.split('<h2 id="team-heading">Team</h2>');
-  const [management, board] = managementAndBoard.split('<h2 id="board-heading">Board Members</h2>');
-  assert.equal((board.match(/<figure class="feature-box about-photo">/g) || []).length,3);
-  assert.match(board, /Board member 3/);
+  assert.doesNotMatch(teamBefore, /id="team-heading"|Team member 2/);
+  const [management, board] = teamBefore.split('<h2 id="board-heading">Board Members</h2>');
+  assert.equal((board.match(/<figure class="profile-card">/g) || []).length,1);
+  assert.doesNotMatch(board, /Board member 3/);
   assert.match(board, /Existing director/);
-  assert.equal((management.match(/<figure class="feature-box about-photo">/g) || []).length,6);
+  assert.equal((management.match(/<figure class="profile-card">/g) || []).length,6);
   assert.match(management, /Existing member 6/);
-  assert.equal((staff.match(/<figure class="feature-box about-photo">/g) || []).length,3);
+  assert.match(board, /class="profile-initials"[^>]*>ED</);
   assert.match(teamBefore, /<a href="\/about-us">About us<\/a><a href="\/team" aria-current="page">Team<\/a>/);
   assert.equal((await fetch(base+'/services/missing')).status,404);
   assert.equal((await fetch(base+'/api/services?category=unknown')).status,400);
