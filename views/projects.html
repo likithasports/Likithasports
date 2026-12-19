@@ -1,55 +1,152 @@
-{% if section %}<section class="page-intro"><div class="wrap"><p class="eyebrow">Likitha Sports</p><h1>{{ intro.title }}</h1><p>{{ intro.description }}</p></div></section>{% endif %}
-<section class="section" aria-label="Project galleries"><div class="wrap">
-{% if not section %}<div class="section-head"><h2>Projects</h2></div>{% endif %}
-{% for row in projectCards | batch(5) %}
-{% set offset = loop.index0 * 5 %}
-<div class="project-lane" tabindex="0" role="group" aria-label="Project row {{ loop.index }}">
-<div class="project-track">
-{% for copy in [0, 1] %}
-<div class="project-group"{% if copy %} aria-hidden="true" inert{% endif %}>
-{% for project in row %}
-<article class="project-box">
-{% if project.photos.length %}
-{% for photo in project.photos %}
-<figure class="gallery-photo" data-project-photo {% if not loop.first %}hidden{% endif %}>
-<img width="500" height="500" src="{{ photo.image | imageUrl | variant(600) }}" srcset="{{ photo.image | imageUrl | srcset([300, 600, 900]) }}" sizes="(max-width:720px) 90vw, 300px" decoding="async" alt="{{ photo.alt or 'Likitha Sports facility' }}" loading="lazy">
-<figcaption>{{ photo.alt }}</figcaption>
-</figure>
-{% endfor %}
-{% if project.title %}<h2>{{ project.title }}</h2>{% endif %}
-{% if project.description %}<p class="project-description">{{ project.description }}</p>{% endif %}
-{% else %}
-<div class="project-placeholder">Project {{ (offset + loop.index) | pad }}</div>
-{% endif %}
-</article>
-{% endfor %}
-</div>
-{% endfor %}
-</div></div>
-{% endfor %}
+<style>
+.portfolio-intro{background:linear-gradient(108deg,#f1f6fc 35%,#e5f5f2);overflow:hidden}
+.portfolio-intro .wrap{display:flex;align-items:center;justify-content:space-between;gap:24px}
+.portfolio-intro .intro-copy{padding:38px 0}
+.portfolio-intro .eyebrow{margin:0 0 12px}
+.portfolio-intro h1{margin:0 0 12px;font-size:clamp(36px,4vw,54px)}
+.portfolio-intro .summary{margin:0;color:#475871;max-width:620px}
+.portfolio-intro svg{width:34%;max-width:370px;flex:none}
+.portfolio{padding-block:26px 44px}
+.portfolio-tools,.viewer-tools{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.portfolio-tools{margin-bottom:14px;color:var(--muted);font-size:14px}
+.portfolio-tools button,.viewer-tools button{background:#fff;color:var(--navy);border:1px solid var(--line);border-radius:24px;font-size:14px;padding:8px 16px;font-weight:600}
+.portfolio-tools button:hover,.viewer-tools button:hover{background:var(--pale)}
+.portfolio-row{display:grid;grid-auto-flow:column;grid-auto-columns:calc((100% - 64px)/5);gap:16px;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:thin;scrollbar-color:#afbed3 transparent;padding:5px 0 18px}
+.work-card{scroll-snap-align:start;min-width:0;border:1px solid var(--line);border-radius:16px;background:white;box-shadow:0 5px 13px #102d5a0b;overflow:hidden;overflow-wrap:anywhere}
+.work-photo{display:block;background:var(--pale);position:relative;width:100%;padding:0;border:0;overflow:hidden;color:#fff}
+.work-photo:focus-visible{outline-offset:-4px}
+.work-photo img{display:block;width:100%;height:auto;aspect-ratio:1;object-fit:cover}
+.work-photo .counter,.work-photo .expand{position:absolute;background:#061b42d9;border-radius:22px}
+.work-photo .counter{bottom:12px;left:12px;padding:4px 11px;font-size:12px;font-weight:600;font-variant-numeric:tabular-nums}
+.work-photo .expand{top:12px;right:12px;width:32px;height:32px;font-size:20px;display:grid;place-items:center}
+.work-copy{padding:16px}
+.work-copy h2{font-size:18px;line-height:1.25;margin:0;letter-spacing:-.02em}
+.work-copy p{margin:9px 0 0;color:#53627a;font-size:14px;line-height:1.5;white-space:pre-line}
+@media(hover:hover) and (prefers-reduced-motion:no-preference){
+  .work-photo img{transition:transform .35s}
+  .work-photo:hover img{transform:scale(1.045)}
+  .work-card:hover{border-color:#97bfa6}
+}
+@media(max-width:1100px){.portfolio-row{grid-auto-columns:30%}}
+@media(max-width:800px){.portfolio-row{grid-auto-columns:45%}.portfolio-intro svg{width:27%}}
+@media(max-width:600px){.portfolio-row{grid-auto-columns:84%}.portfolio-intro svg{display:none}.portfolio-intro .intro-copy{padding:26px 0}.portfolio{padding-block:18px}.portfolio-tools button{padding:8px 12px}}
+#project-viewer{width:min(900px,94vw);padding:0;border:0;border-radius:16px;color:var(--navy)}
+#project-viewer::backdrop{background:#071633d9}
+#project-viewer img{display:block;object-fit:contain;width:100%;height:60vh;height:60dvh;background:#071633}
+.viewer-tools{padding:14px 18px}
+.viewer-tools strong,.viewer-tools span{overflow-wrap:anywhere;line-height:1.3}
+.viewer-tools span{text-align:center;font-size:14px}
+.viewer-tools button{flex:none;min-width:44px;min-height:44px}
+body:has(#project-viewer[open]){overflow:hidden}
+</style>
+<section class="portfolio-intro"><div class="wrap">
+  <div class="intro-copy"><p class="eyebrow">Likitha Sports</p><h1>{{ intro.title }}</h1><p class="summary">{{ intro.description }}</p></div>
+  <svg aria-hidden="true" viewBox="0 0 380 202" fill="none">
+    <g transform="matrix(.88 -.21 .65 .58 8 79)">
+      <rect width="282" height="167" y="11" rx="8" fill="#b9dada"/>
+      <rect width="282" height="167" y="5" rx="8" fill="#126a58"/>
+      <rect width="282" height="167" rx="8" fill="#29af66"/>
+      <g stroke="white" stroke-width="2.4">
+        <path fill="#234885" d="M24 19h234v129H24z"/>
+        <path d="M24 35h234M24 132h234M80 35v97m122-97v97M80 83.5h122"/>
+        <path stroke="#102b53" stroke-width="4" d="M141 10v148"/>
+        <path fill="#102b53" fill-opacity=".6" stroke="none" d="M141 10v148l-10-14V-4z"/>
+        <path d="M131-4v148"/>
+      </g>
+    </g>
+  </svg>
 </div></section>
+<section class="wrap portfolio" aria-label="Project galleries">
+  <div class="portfolio-tools">
+    <span>{{ projectCards.length }} project{% if projectCards.length != 1 %}s{% endif %}</span>
+    <button type="button" id="gallery-motion" hidden>Pause slideshow</button>
+  </div>
+  {% for row in projectCards | batch(5) %}
+  <div class="portfolio-row" role="group" aria-label="Project row {{ loop.index }}">
+    {% for project in row %}
+    {% set title = project.title or project.photos[0].alt or 'Sports facility' %}
+    <article class="work-card">
+      <button class="work-photo" type="button" aria-label="View photos of {{ title }}">
+        {% for photo in project.photos %}
+        <span data-project-photo {% if not loop.first %}hidden{% endif %}>
+          <img width="500" height="500" src="{{ photo.image | imageUrl | variant(600) }}" srcset="{{ photo.image | imageUrl | srcset([300,600,900]) }}" sizes="(max-width:800px) 84vw, 300px" data-full="{{ photo.image | imageUrl }}" decoding="async" alt="{{ photo.alt or title }}" {% if not loop.first %}loading="lazy"{% endif %}>
+          {% if project.photos.length > 1 %}<span class="counter">{{ loop.index }} / {{ project.photos.length }}</span>{% endif %}
+        </span>
+        {% endfor %}
+        <span class="expand" aria-hidden="true"><svg width="17" height="17" aria-hidden="true" style="display:block" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 10V4h6m4 0h6v6M4 14v6h6m4 0h6v-6"/></svg></span>
+      </button>
+      <div class="work-copy"><h2>{{ title }}</h2>{% if project.description %}<p>{{ project.description }}</p>{% endif %}</div>
+    </article>
+    {% endfor %}
+  </div>
+  {% endfor %}
+</section>
+<dialog id="project-viewer" aria-labelledby="viewer-title">
+  <div class="viewer-tools"><strong id="viewer-title"></strong><button type="button" id="viewer-close" aria-label="Close gallery"><svg width="17" height="17" aria-hidden="true" style="display:block" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 5l14 14M5 19L19 5"/></svg></button></div>
+  <img alt="">
+  <div class="viewer-tools"><button type="button" id="viewer-prev" aria-label="Previous photo"><svg width="17" height="17" aria-hidden="true" style="display:block" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12H4m7 7-7-7 7-7"/></svg></button><span aria-live="polite"></span><button type="button" id="viewer-next" aria-label="Next photo"><svg width="17" height="17" aria-hidden="true" style="display:block" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h16m-7 7 7-7-7-7"/></svg></button></div>
+</dialog>
 <script>
 (()=>{
-  const groups=Array.from(document.querySelectorAll('.project-box'),box=>({
-    photos:box.querySelectorAll('[data-project-photo]'),index:0
-  })).filter(group=>group.photos.length>1);
-  if(!groups.length)return;
-  const motion=window.matchMedia('(prefers-reduced-motion: reduce)');
-  let timer;
+  const viewer=document.getElementById('project-viewer');
+  const previous=document.getElementById('viewer-prev'),next=document.getElementById('viewer-next');
+  const toggle=document.getElementById('gallery-motion');
+  const motion=matchMedia('(prefers-reduced-motion: reduce)');
+  let active, timer, paused=motion.matches;
+  const groups=Array.from(document.querySelectorAll('.work-photo'),button=>{
+    const group={button,photos:button.querySelectorAll('[data-project-photo]'),index:0};
+    button.onclick=()=>{
+      active=group;
+      document.getElementById('viewer-title').textContent=button.nextElementSibling.querySelector('h2').textContent;
+      previous.hidden=next.hidden=group.photos.length===1;
+      show(0);
+      viewer.showModal();
+      schedule();
+    };
+    return group;
+  });
+  function step(group,delta){
+    group.photos[group.index].hidden=true;
+    group.index=(group.index+delta+group.photos.length)%group.photos.length;
+    group.photos[group.index].hidden=false;
+  }
+  function show(delta){
+    step(active,delta);
+    const photo=active.photos[active.index].querySelector('img');
+    const image=viewer.querySelector('img');
+    image.src=photo.dataset.full;
+    image.alt=photo.alt;
+    viewer.querySelector('span').textContent=photo.alt+' · '+(active.index+1)+' / '+active.photos.length;
+  }
+  previous.onclick=()=>show(-1);
+  next.onclick=()=>show(1);
+  viewer.onkeydown=e=>{
+    if(e.key==='ArrowLeft')show(-1);
+    if(e.key==='ArrowRight')show(1);
+  };
+  document.getElementById('viewer-close').onclick=()=>viewer.close();
+  viewer.onclose=()=>{viewer.querySelector('img').removeAttribute('src');schedule()};
+  const rows=Array.from(document.querySelectorAll('.portfolio-row'));
   function schedule(){
     clearInterval(timer);
-    for(const group of groups)group.photos.forEach((photo,i)=>photo.hidden=!motion.matches&&i!==group.index);
-    if(document.hidden||motion.matches)return;
+    toggle.hidden=!groups.some(g=>g.photos.length>1)&&!rows.some(r=>r.scrollWidth>r.clientWidth);
+    toggle.textContent=paused?'Play slideshow':'Pause slideshow';
+    if(document.hidden||paused||viewer.open||toggle.hidden)return;
     timer=setInterval(()=>{
       for(const group of groups){
-        group.photos[group.index].hidden=true;
-        group.index=(group.index+1)%group.photos.length;
-        group.photos[group.index].hidden=false;
+        if(group.photos.length>1&&!group.button.matches(':hover,:focus'))step(group,1);
       }
-    },4000);
+      for(const row of rows){
+        if(row.scrollWidth<=row.clientWidth||row.matches(':hover,:focus-within'))continue;
+        const end=row.scrollWidth-row.clientWidth;
+        row.scrollTo({left:row.scrollLeft>=end-2?0:row.scrollLeft+row.firstElementChild.offsetWidth+16,behavior:'smooth'});
+      }
+    },5000);
   }
-  motion.addEventListener('change',schedule);
+  toggle.onclick=()=>{paused=!paused;schedule()};
+  motion.onchange=()=>{paused=motion.matches;schedule()};
   document.addEventListener('visibilitychange',schedule);
+  window.addEventListener('resize',schedule);
   schedule();
 })();
 </script>
