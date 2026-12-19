@@ -116,6 +116,11 @@ test('website, dashboard, authenticated publishing and uploaded media', async t 
   assert.equal((await post('content',data)).status,409);
   const home = await (await fetch(base+'/')).text();
   assert.match(home, /Published headline/);
+  assert.match(home, /id="next-slide"/);
+  assert.match(home, /data-filter="field"/);
+  assert.match(home, /data-category="court"/);
+  assert.match(home, /href="#contact">Get a quote/);
+  assert.match(home, /href="\/projects">View all projects/);
   assert.ok(home.indexOf('id="home-projects"') > home.indexOf('id="service-cards"'));
   assert.match(home, /aria-label="Scrolling projects"/);
   assert.ok(home.includes(projectImage.url) && home.includes('First court photo') && home.includes('Published project'));

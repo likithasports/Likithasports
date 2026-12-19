@@ -1,4 +1,4 @@
 {% set number = loop.index | pad %}
-<article class="card">
+<article class="card" data-category="{{ s.category }}">
 {% if s.image %}<div class="card-image"><img src="{{ s.image | imageUrl | variant(480) }}" srcset="{{ s.image | imageUrl | srcset([300, 480, 900]) }}" sizes="(max-width:720px) 94vw, (max-width:1000px) 46vw, 380px" decoding="async" alt="{{ s.title }}" width="600" height="400" loading="lazy"></div>{% else %}{% include "icon.html" %}{% endif %}
-<div class="card-body">{% include "photo-credit.html" %}<span class="label">{{ categories[s.category] | upper }} / {{ number }}</span><h3>{{ s.title }}</h3><p>{{ s.summary }}</p><a href="/services/{{ s.slug }}">Explore solution <span aria-hidden="true">↗</span></a></div></article>
+<div class="card-body">{% include "photo-credit.html" %}<span class="label">{{ categories[s.category] | upper }} / {{ number }}</span><h3>{{ s.title }}</h3><p>{{ s.summary }}</p><a href="/services/{{ s.slug }}">View details <span aria-hidden="true"><svg width="1em" height="1em" style="vertical-align:middle" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 16 16 4M4 4h12v12"/></svg></span></a></div></article>
