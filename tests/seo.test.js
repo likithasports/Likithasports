@@ -44,3 +44,19 @@ test('WebP derivatives preserve proportions and restrict input paths and sizes',
     assert.equal((await get(path)).status,404);
   }
 });
+
+test('Shared public navigation, quote destinations and scripts work across templates', () => {
+  const {Script} = require('node:vm');
+  const paths = ['/', '/missing-page', ...Object.keys(pages.sections).map(key=>'/'+key),
+    ...pages.defaults.services.map(service=>'/services/'+service.slug),
+    ...pages.defaults.blogPosts.map(post=>'/blog/'+post.slug)];
+  for (const path of paths) {
+    const {html} = pages.render(url(path),pages.defaults);
+    assert.equal((html.match(/<h1[ >]/g)||[]).length,1,path);
+    assert.match(html,/id="navigation"/);
+    assert.match(html,/class="btn" href="(?:#contact|\/contact)">Get a quote/);
+    if (html.includes('href="#contact"')) assert.ok(html.includes('id="contact"'),path);
+    if (path === '/missing-page') assert.match(html,/content="noindex"/);
+    for (const [,source] of html.matchAll(/<script>([^]*?)<\/script>/g)) new Script(source);
+  }
+});

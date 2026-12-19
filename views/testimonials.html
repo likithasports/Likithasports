@@ -1,4 +1,4 @@
 <section class="page-intro"><div class="wrap"><p class="eyebrow">Likitha Sports</p><h1>{{ intro.title }}</h1><p>{{ intro.description }}</p></div></section>
-{% if not photos.length and not entries.length %}<section class="section"><div class="wrap"><div class="notice-panel"><h2>Client testimonials</h2><p>Have we worked on your facility? Share your experience with our team. We ask for permission before publishing feedback.</p><a class="btn green" href="mailto:info@likithasports.in?subject=Project%20feedback">Share feedback ↗</a></div></div></section>{% endif %}
+{% if not photos.length and not entries.length %}<section class="section"><div class="wrap"><div class="notice-panel"><h2>Client testimonials</h2><p>Have we worked on your facility? Share your experience with our team. We ask for permission before publishing feedback.</p><a class="btn" href="mailto:info@likithasports.in?subject=Project%20feedback">Share feedback</a></div></div></section>{% endif %}
 {% if entries.length %}{% include "page-entries.html" %}{% endif %}
 {% if photos.length %}{% include "gallery.html" %}{% endif %}

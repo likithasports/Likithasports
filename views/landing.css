@@ -1,4 +1,4 @@
-/* Included only on the public homepage. */
+/* Shared public navigation, forms and homepage components. */
 .topbar{background:#081b44}
 .topbar .wrap{font-size:11px;letter-spacing:1.2px}
 .topbar .location{letter-spacing:.3px;color:#d7e0f1}
@@ -9,6 +9,7 @@ header .logo{width:212px;height:70px}
 #navigation>a:not(.btn){background:none;border:0;padding:9px 0;border-radius:0;color:#223350;font-size:14px}
 #navigation>a:not(.btn):hover,#navigation>a[aria-current=page]:not(.btn){background:none;color:var(--darkgreen);box-shadow:inset 0 -3px var(--green)}
 #navigation>.btn{border-radius:8px;padding:12px 19px}
+{% if not section and not detail %}
 .pitch{position:relative;isolation:isolate;background:#061939;color:white;overflow:hidden}
 .pitch>img,.pitch:after{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:-2}
 .pitch:after{content:"";background:linear-gradient(90deg,#061736fa 0%,#061938df 24%,#06193873 52%,#06193812 83%),linear-gradient(0deg,#03132ce8,transparent 40%);z-index:-1}
@@ -41,10 +42,12 @@ header .logo{width:212px;height:70px}
 .specialties .wrap{padding-block:23px}
 .specialties span{color:var(--navy);font-size:14px;font-weight:bold}
 .specialties svg{color:#147f45;flex:none}
+{% endif %}
 .section{padding:65px 0}
 .section h2{font-size:clamp(29px,3vw,42px);letter-spacing:-.045em}
 .section-head{align-items:center}
 .section .eyebrow{margin-bottom:10px}
+{% if not section and not detail %}
 #solutions{background:#f5f8fc}
 .service-filters{display:flex;gap:7px;flex-wrap:wrap}
 .service-filters button{padding:10px 17px;border-radius:24px;border:1px solid #d2dbe8;font-weight:600;color:#314569;background:white;font-size:14px}
@@ -71,6 +74,7 @@ header .logo{width:212px;height:70px}
 #about .step>span{display:grid;place-items:center;border-radius:50%;background:white;flex:none;width:42px;height:42px}
 #about .step h3{font-size:19px}
 #about .btn{background:white;border-radius:8px}
+{% endif %}
 #faq .faq-list summary{font-size:17px}
 #contact{background:linear-gradient(130deg,#071938,#10366b)}
 #contact .contact-copy{font-size:17px;color:#e1e9f5}
@@ -100,6 +104,7 @@ header .logo{width:212px;height:70px}
 @media(max-width:720px){
   .topbar .wrap{font-size:9px;gap:10px;letter-spacing:0;align-items:center}
   .topbar a{white-space:nowrap;font-size:11px}
+{% if not section and not detail %}
   .pitch>img{object-position:57% center}
   .pitch:after{background:linear-gradient(90deg,#061736e0,#06173640),linear-gradient(0deg,#03132cec,transparent 45%,#071d415c)}
   .pitch .wrap{padding-block:46px 22px}
@@ -114,6 +119,7 @@ header .logo{width:212px;height:70px}
   .specialties .wrap{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));padding:17px 12px;gap:6px}
   .specialties span{font-size:10px;line-height:1.25;align-self:start;overflow-wrap:anywhere}
   .specialties svg{width:23px;height:23px}
+{% endif %}
   .section{padding-block:42px}
   .section-head{margin-bottom:22px}
   .service-filters{margin-top:20px;gap:6px}
@@ -129,4 +135,7 @@ header .logo{width:212px;height:70px}
   .specialties .wrap{gap:2px;padding-inline:6px}
   .specialties span{font-size:clamp(9px,2.55vw,11px)}
   .whatsapp{font-size:12px}
+}
+@media(max-width:720px){
+  body:has(#enquiry:focus-within) .whatsapp{display:none}
 }

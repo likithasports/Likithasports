@@ -73,7 +73,10 @@ function render(url, data) {
   const blogPosts = (data.blogPosts || []).filter(p => p.published);
   const blogPost = blogPosts.find(p => pathname === '/blog/' + p.slug);
   const isSection = Object.hasOwn(sections, section) || Boolean(blogPost);
-  if (pathname && !detail && !isSection) return {status: 404, html: env.render('404.html')};
+  if (pathname && !detail && !isSection) return {status:404, html:env.render('home.html',{
+    section:'404.html', logo:data.logo ? imageUrl(data.logo) : '/logo.png',
+    hasTestimonials:Boolean(data.entries?.testimonials?.length || data.galleries?.testimonials?.length)
+  })};
   const slides = data.slides.map(s => ({...s, image: variant(imageUrl(s.image), 1200), srcset: srcset(imageUrl(s.image), [480, 900, 1200, 1600]), alt: s.alt?.trim() || s.title, example: Boolean(servicePhotos.get(s.image))}));
   const related = detail ? services.filter(s => s !== detail).sort((a,b) =>
     Number(b.category === detail.category) - Number(a.category === detail.category)).slice(0,3) : [];
