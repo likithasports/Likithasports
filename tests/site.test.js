@@ -156,5 +156,29 @@ test('website, dashboard, authenticated publishing and uploaded media', async t 
   assert.deepEqual(saved.teamCards[0],data.teamCards[0]);
   assert.equal(saved.aboutProfileIndexes.length,6);
   assert.equal(saved.aboutProfileIndexes[0],3);
+  const dashboard = await (await fetch(base+'/dashboard/blog')).text();
+  assert.match(dashboard,/id="article-dialog"/);
+  assert.match(dashboard,/id="add-blog"/);
+  let revision = saved.revision;
+  async function saveBlog(blogPosts) {
+    const response = await post('content',{revision,blogPosts});
+    assert.equal(response.status,200);
+    revision = (await response.json()).revision;
+  }
+  const article = {slug:'court-news',title:'Court news',summary:'Update',body:'First version',published:false,image:url};
+  const articleUrl = base+'/blog/court-news';
+  await saveBlog([article]);
+  assert.equal((await fetch(articleUrl)).status,404);
+  article.published = true;
+  await saveBlog([article]);
+  assert.match(await (await fetch(articleUrl)).text(),/First version/);
+  article.body = 'Edited version';
+  await saveBlog([article]);
+  assert.match(await (await fetch(articleUrl)).text(),/Edited version/);
+  await saveBlog([]);
+  assert.equal((await fetch(articleUrl)).status,404);
+  const afterBlog = await (await fetch(base+'/api/admin/content',{headers:{cookie}})).json();
+  assert.deepEqual(afterBlog.blogPosts,[]);
+  assert.deepEqual(afterBlog.projects,saved.projects);
   assert.equal((await post('logout',{})).status,200);
 });
