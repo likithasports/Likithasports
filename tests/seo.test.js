@@ -14,6 +14,10 @@ test('Public pages provide previews and parseable structured data', () => {
   for (const path of ['/', '/blog/test', '/contact', '/services/' + data.services[0].slug]) {
     const {html} = pages.render(url(path),data);
     for (const tag of ['title','type','image','url']) assert.ok(html.includes('property="og:' + tag + '" content="'));
+    if (!process.env.GA_MEASUREMENT_ID) {
+      assert.equal(html.split('gtm.js?id=GTM-WSV3ZD3S').length,2);
+      assert.ok(html.includes('ns.html?id=GTM-WSV3ZD3S'));
+    }
     const schema = JSON.parse(html.match(/application\/ld\+json">(.+?)<\/script>/)[1]);
     assert.equal(schema['@graph'][2].url,url(path).href);
     assert.doesNotMatch(html, /<img[^>]+alt=""|info@likithasports\.in/);

@@ -25,6 +25,12 @@ function gtag(){dataLayer.push(arguments)}
 gtag('js', new Date());
 gtag('config', '{{ analyticsId }}');
 </script>
+{% else %}
+<script>
+window.dataLayer = window.dataLayer || [];
+window.dataLayer.push({'gtm.start':Date.now(),event:'gtm.js'});
+</script>
+<script async src="https://www.googletagmanager.com/gtm.js?id=GTM-WSV3ZD3S"></script>
 {% endif %}
 {% if not section and not detail and slides.length %}
 <link rel="preload" as="image" href="{{ slides[0].image }}" imagesrcset="{{ slides[0].srcset }}" imagesizes="100vw" fetchpriority="high">
@@ -243,7 +249,9 @@ gtag('config', '{{ analyticsId }}');
 .blog-article img { width:100%; max-height:480px; object-fit:contain; border-radius:10px; background:var(--pale); }
 .blog-text { white-space:pre-wrap; overflow-wrap:anywhere; font-size:17px; line-height:1.85; margin:30px 0; }
 </style></head>
-<body><a class="skip" href="#main">Skip to content</a>
+<body>
+{% if not analyticsId %}<noscript><iframe src="https://www.googletagmanager.com/ns.html?id=GTM-WSV3ZD3S" height="0" width="0" style="display:none;visibility:hidden" title="Google Tag Manager"></iframe></noscript>{% endif %}
+<a class="skip" href="#main">Skip to content</a>
 <div class="topbar"><div class="wrap"><span>SPORTS SURFACES & SPORTS SUPPLIERS</span><span class="location">Built for schools. Academies. Communities.</span><a href="tel:+919143520099">Call +91 91435 20099 ↗</a></div></div>
 <header><div class="wrap nav"><a href="/" aria-label="Likitha Sports home"><img class="logo" src="{{ logo | variant(240) }}" srcset="{{ logo | srcset([240,480]) }}" sizes="(max-width:720px) 210px, 240px" width="300" height="100" alt="Likitha Sports Surfaces & Sports Suppliers"></a><button class="menu" aria-expanded="false" aria-controls="navigation">Menu</button><nav class="links" id="navigation" aria-label="Main navigation"><a href="/"{% if not section and not detail %} aria-current="page"{% endif %}>Home</a><a href="/about-us"{% if section == "about-us.html" %} aria-current="page"{% endif %}>About us</a><a href="/team"{% if section == "team.html" %} aria-current="page"{% endif %}>Team</a><a href="/projects"{% if section == "projects.html" %} aria-current="page"{% endif %}>Projects</a><a href="/clients"{% if section == "clients.html" %} aria-current="page"{% endif %}>Clients</a>{% if hasTestimonials %}<a href="/testimonials"{% if section == "testimonials.html" %} aria-current="page"{% endif %}>Testimonials</a>{% endif %}<a href="/blog"{% if section == "blog.html" %} aria-current="page"{% endif %}>Blogs</a><a href="/contact"{% if section == "contact.html" %} aria-current="page"{% endif %}>Contact</a><a class="btn" href="{% if section and section != 'contact.html' %}/contact{% else %}#contact{% endif %}">Start your project <span aria-hidden="true">↗</span></a></nav></div></header>
 <main id="main">{% if section %}{% include section %}{% else %}{% if detail %}{% include "detail.html" %}{% else %}
@@ -304,7 +312,8 @@ enquiryForm?.addEventListener('submit',async event=>{
   }
   button.disabled=false;
   status.textContent='Enquiry saved. Opening WhatsApp…';
-  window.gtag?.('event','generate_lead');
+  if(window.gtag) window.gtag('event','generate_lead');
+  else window.dataLayer?.push({event:'generate_lead'});
   window.location.href=url;
 });
 document.getElementById('year').textContent=new Date().getFullYear();
