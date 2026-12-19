@@ -35,7 +35,7 @@ window.dataLayer.push({'gtm.start':Date.now(),event:'gtm.js'});
 <script async src="https://www.googletagmanager.com/gtm.js?id=GTM-WSV3ZD3S"></script>
 {% endif %}
 {% if not section and not detail and slides.length %}
-<link rel="preload" as="image" href="{{ slides[0].image }}" imagesrcset="{{ slides[0].srcset }}" imagesizes="100vw" fetchpriority="high">
+<link rel="preload" as="image" href="{{ slides[0].image }}" imagesrcset="{{ slides[0].srcset }}" imagesizes="(max-width:720px) 100vw, 60vw" fetchpriority="high">
 {% endif %}
 <meta name="theme-color" content="#0B1E55"><link rel="icon" href="{{ logo | variant(64) }}">
 <style>
@@ -261,26 +261,60 @@ if(document.getElementById('pause')){
 const slides={{ slidesJson | safe }};
 const byId=id=>document.getElementById(id);
 const pause=byId('pause'), reduced=matchMedia('(prefers-reduced-motion: reduce)');
-let current=0,paused=reduced.matches,timer;
+const pitch=document.querySelector('.pitch');
+const frames=[...pitch.querySelectorAll('.pitch-scene')];
+// Keep the fixed chat shortcut clear of the controls on short screens.
+if('IntersectionObserver' in window){
+  const chat=document.querySelector('.whatsapp');
+  const clearance=new IntersectionObserver(([entry])=>{
+    if(chat)chat.hidden=entry.boundingClientRect.top>0&&!entry.isIntersecting;
+  },{rootMargin:'0px 0px -80px 0px'});
+  clearance.observe(pitch.querySelector('.pitch-edge'));
+}
+const thumbs=[...pitch.querySelectorAll('.pitch-thumbs button')];
+let current=0,paused=reduced.matches,timer,startTouch;
 function showSlide(index){
   current=(index+slides.length)%slides.length;
-  const s=slides[current],img=byId('hero-image');
-  img.srcset=s.srcset;img.src=s.image;img.alt=s.alt;
+  const s=slides[current];
+  frames.forEach((img,i)=>img.setAttribute('aria-hidden',String(i!==current)));
+  thumbs.forEach((button,i)=>button.setAttribute('aria-pressed',String(i===current)));
   byId('slide-tag').textContent=s.example?'Reference photo · ':'';
   byId('slide-category').textContent=s.category;
   byId('slide-title').textContent=s.title;
   byId('position').textContent=String(current+1).padStart(2,'0');
-  document.querySelector('.meter i').style.width=(current+1)*100/slides.length+'%';
+  pitch.querySelector('.meter i').style.width=(current+1)*100/slides.length+'%';
 }
 function schedule(){
   clearInterval(timer);
-  if(!paused&&!document.hidden&&slides.length>1)timer=setInterval(()=>showSlide(current+1),5500);
+  if(!paused&&!document.hidden&&slides.length>1)timer=setInterval(()=>showSlide(current+1),6000);
   pause.setAttribute('aria-label',paused?'Play slideshow':'Pause slideshow');
   pause.querySelector('path').setAttribute('d',paused?'M4 2l10 6-10 6z':'M3 2h3v12H3zm7 0h3v12h-3z');
 }
-byId('next-slide').onclick=()=>{showSlide(current+1);schedule()};
-byId('previous-slide').onclick=()=>{showSlide(current-1);schedule()};
+function chooseSlide(index){
+  showSlide(index);
+  paused=true;
+  schedule();
+}
+byId('next-slide').onclick=()=>chooseSlide(current+1);
+byId('previous-slide').onclick=()=>chooseSlide(current-1);
+thumbs.forEach((button,i)=>button.onclick=()=>chooseSlide(i));
 pause.onclick=()=>{paused=!paused;schedule()};
+pitch.addEventListener('keydown',e=>{
+  if(e.key!=='ArrowLeft'&&e.key!=='ArrowRight')return;
+  e.preventDefault();
+  chooseSlide(current+(e.key==='ArrowRight'?1:-1));
+  if(thumbs.includes(e.target))thumbs[current].focus();
+});
+pitch.addEventListener('touchstart',e=>{
+  startTouch=e.touches.length===1&&!e.target.closest('button,a')?e.touches[0]:null;
+},{passive:true});
+pitch.addEventListener('touchend',e=>{
+  if(!startTouch)return;
+  const end=e.changedTouches[0],dx=end.clientX-startTouch.clientX,dy=end.clientY-startTouch.clientY;
+  startTouch=null;
+  if(Math.abs(dx)>45&&Math.abs(dx)>Math.abs(dy)*1.4)chooseSlide(current+(dx<0?1:-1));
+},{passive:true});
+pitch.addEventListener('touchcancel',()=>{startTouch=null});
 reduced.onchange=()=>{paused=reduced.matches;schedule()};
 document.addEventListener('visibilitychange',schedule);
 if(slides.length)showSlide(0);

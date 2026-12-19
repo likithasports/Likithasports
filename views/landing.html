@@ -1,5 +1,10 @@
 <section class="pitch" aria-label="Sports infrastructure highlights" aria-roledescription="carousel">
-  <img id="hero-image" src="{{ slides[0].image }}" srcset="{{ slides[0].srcset }}" sizes="100vw" width="1600" height="850" alt="{{ slides[0].alt }}" fetchpriority="high">
+  <div class="pitch-media">
+    {% for slide in slides %}
+    <img class="pitch-scene" {% if loop.first %}id="hero-image" fetchpriority="high"{% else %}fetchpriority="low"{% endif %} aria-hidden="{{ 'false' if loop.first else 'true' }}" src="{{ slide.image }}" srcset="{{ slide.srcset }}" sizes="(max-width:720px) 100vw, 60vw" width="1600" height="850" alt="{{ slide.alt }}">
+    {% endfor %}
+  </div>
+  <div class="pitch-lines" aria-hidden="true"></div>
   <div class="wrap">
     <div class="pitch-copy">
       <p class="eyebrow">Sports infrastructure</p>
@@ -17,12 +22,22 @@
         <span id="position">01</span><span class="meter"><i></i></span><span>{{ slides.length | pad }}</span>
         <button id="pause" type="button" aria-label="Pause slideshow"><svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M3 2h3v12H3zm7 0h3v12h-3z"/></svg></button>
       </div>
-      <div class="slide-caption">
-        <small><span id="slide-tag">{% if slides[0].example %}Reference photo · {% endif %}</span><span id="slide-category">{{ slides[0].category }}</span></small>
-        <strong id="slide-title">{{ slides[0].title }}</strong>
+      <div class="pitch-gallery">
+        <div class="slide-caption">
+          <small><span id="slide-tag">{% if slides[0].example %}Reference photo · {% endif %}</span><span id="slide-category">{{ slides[0].category }}</span></small>
+          <strong id="slide-title">{{ slides[0].title }}</strong>
+        </div>
+        {% if slides.length > 1 %}
+        <div class="pitch-thumbs" role="group" aria-label="Choose a photo">
+          {% for slide in slides %}
+          <button type="button" aria-label="Show {{ slide.alt }}" aria-pressed="{{ 'true' if loop.first else 'false' }}"><img src="{{ slide.thumbnail }}" width="84" height="54" alt="{{ slide.alt }}" aria-hidden="true" fetchpriority="low"></button>
+          {% endfor %}
+        </div>
+        {% endif %}
       </div>
     </div>
   </div>
+  <span class="pitch-edge" aria-hidden="true"></span>
 </section>
 <div class="specialties"><div class="wrap">
   {% for item in [
