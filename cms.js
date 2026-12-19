@@ -37,13 +37,13 @@ function signedIn(req, res, record, status) {
   res.setHeader('Set-Cookie', 'likitha_admin=' + payload + '.' + sign(payload, record.key) + '; Path=/; Max-Age=28800; HttpOnly; SameSite=Strict' + (secure ? '; Secure' : ''));
   return {status, json:{ok:true, csrf}};
 }
-async function body(req) {
+async function body(req, limit = 3*1024*1024) {
   if (req.headers['content-type']?.split(';')[0] !== 'application/json') fail('Send JSON content.',415);
   const chunks = [];
   let size = 0;
   for await (const chunk of req) {
     size += chunk.length;
-    if (size > 3*1024*1024) fail('The upload is too large.',413);
+    if (size > limit) fail('The upload is too large.',413);
     chunks.push(chunk);
   }
   let data;
@@ -63,6 +63,17 @@ async function handle(req, res, path) {
     return {bytes, type:'image/' + (ext === 'jpg' ? 'jpeg' : ext)};
   }
   res.setHeader('Cache-Control','no-store');
+  // Keep contact data apart from public content revisions and media.
+  const inbox = 'auth/enquiries/';
+  if (path === '/api/admin/enquiries' && req.method === 'GET') {
+    if (!session(req,await admin())) fail('Sign in to view enquiries.',401);
+    const keys = (await store.list(inbox)).sort().reverse();
+    const before = new URL(req.url,'http://localhost').searchParams.get('before');
+    const pending = before ? keys.filter(key => key < before) : keys;
+    const page = pending.slice(0,20);
+    const enquiries = await Promise.all(page.map(async key => JSON.parse(await store.read(key))));
+    return {json:{enquiries,next:pending.length > page.length ? page.at(-1) : null}};
+  }
   if (path === '/api/admin/status') {
     if (req.method !== 'GET') return {status:405, allow:'GET'};
     const record = await admin(), current = session(req,record);
@@ -77,6 +88,27 @@ async function handle(req, res, path) {
   let origin;
   try { origin = new URL(req.headers.origin); } catch {}
   if (!origin || !['http:','https:'].includes(origin.protocol) || origin.host !== req.headers.host) fail('This request must come from the dashboard.',403);
+  if (path === '/api/enquiries') {
+    const input = await body(req,16384);
+    const lead = {created:new Date().toISOString()};
+    for (const [key,max] of Object.entries({name:100,phone:30,location:150,sport:100,message:2000})) {
+      const value = input[key];
+      if (typeof value !== 'string' || value.length > max || (!value.trim() && key !== 'message')) fail('Check the enquiry fields.');
+      lead[key] = value.trim();
+    }
+    if (input.consent !== 'yes') fail('Confirm permission to contact you.');
+    lead.consent = true;
+    lead.phone = lead.phone.replace(/[ ()-]/g,'');
+    if (!/^(?:[0-9]{10}|\+[1-9][0-9]{7,14})$/.test(lead.phone)) fail('Check your phone number.');
+    const address = (process.env.VERCEL && req.headers['x-vercel-forwarded-for']) || req.socket.remoteAddress;
+    const bucket = 'login/enquiries/' + Math.floor(Date.now()/900000) + '/' +
+      crypto.createHash('sha256').update(address || 'unknown').digest('hex').slice(0,32) + '/';
+    if ((await store.list(bucket)).length >= 8) fail('Please try again later.',429);
+    const id = hex(12) + '.json';
+    await store.write(bucket + id,'{}');
+    await store.write(inbox + Date.now() + '-' + id,JSON.stringify(lead));
+    return {status:201,json:{saved:true}};
+  }
   const data = await body(req), record = await admin();
   if (path === '/api/admin/setup') {
     if (!setupAllowed()) fail('First-time setup requires a local setup session.',403);
@@ -130,7 +162,7 @@ async function handle(req, res, path) {
     const content = validate({...old,...data});
     const revision = hex(16), updated_at = Math.floor(Date.now()/1000);
     const stamp = String(BigInt(Date.now()) * 1000000n).padStart(20,'0');
-    await store.write('published/'+stamp+'-'+revision+'.json',JSON.stringify({...content,revision,updated_at}));
+    await store.write('published/'+stamp+'-'+revision+'.json',JSON.stringify({...content,revision,updated_at,articlesInitialized:true}));
     return {json:{ok:true,revision,updated_at}};
   }
   fail('Endpoint not found.',404);

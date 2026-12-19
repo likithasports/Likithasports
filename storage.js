@@ -103,11 +103,35 @@ async function content(strict = false) {
       if (intro.title === 'About us') intro.title = initial.title;
       if (intro.description === 'We plan and build sports spaces for schools, academies and communities.') intro.description = initial.description;
     }
+    if (!saved.articlesInitialized && !saved.blogPosts?.length) saved.blogPosts = defaults.blogPosts;
+    if (intro?.title === 'Likitha Sports Surface & Sports Suppliers') intro.title = defaults.pageIntros['about-us'].title;
+    const galleries = {
+      ff9a3cb7ea26a10348c9a7b54a16e6c8: ['Outdoor courts and landscaping','Paved walkways and landscaped grounds beside the playing areas.'],
+      ab627550689db69111f48125e816c85a: ['Fenced outdoor court','A blue playing area with a green surround and perimeter fencing.'],
+      '881bbe0c919a19b975ffdda708c33574': ['Basketball court surfacing','Applying a surface coating to an outdoor basketball court.'],
+      '2e0fd2b2926734ee65b89d7b1d3f749a': ['Floodlit cricket nets','Practice lanes with overhead netting and lighting for evening sessions.'],
+      e4d42a8681fee707e849ccae1e3c0e2a: ['Cricket practice pitch','A marked green practice strip with a blue surround and enclosed netting.']
+    };
     for (const project of saved.projects || []) {
+      const gallery = galleries[project.photos?.[0]?.image?.split('/').pop().split('.')[0]];
+      if (gallery && /^Project 0[1-5]$/i.test(project.title.trim())) {
+        project.title = gallery[0];
+        if (!project.description?.trim()) project.description = gallery[1];
+      }
+      project.photos?.forEach((photo,i) => {
+        if (/^(?:(?:PO|PS|TS|TT|gym)[ .-]*)?[0-9O.]+$/i.test(photo.alt?.trim())) {
+          photo.alt = project.title + ' — view ' + (i+1);
+        }
+      });
       if (project.title === 'Shuttle Cort') project.title = 'Shuttle Court';
     }
     const volleyball = saved.services?.find(service => service.slug === 'beach-volleyball');
     if (volleyball?.title === 'Beach volleyball') volleyball.title = 'Volley Ball';
+    if (volleyball?.summary === 'Sand courts planned for recreation, training and community sport.') {
+      const updated = defaults.services.find(s => s.slug === volleyball.slug);
+      volleyball.summary = updated.summary;
+      volleyball.scope = volleyball.scope.map(item => item === 'Sand and drainage requirements' ? updated.scope[1] : item);
+    }
     if (saved.boardCards?.length === 6) {
       saved.boardCards = saved.boardCards.slice(0, 3);
     }

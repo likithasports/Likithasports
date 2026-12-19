@@ -1,0 +1,9 @@
+website-tests:
+  image: node:24-bookworm
+  script:
+    - npm ci --no-audit --no-fund
+    - npm run build
+    - npm test
+  rules:
+    - if: '$CI_PIPELINE_SOURCE == "merge_request_event"'
+    - if: '$CI_COMMIT_BRANCH'

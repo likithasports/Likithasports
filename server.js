@@ -8,7 +8,7 @@ const dashboard = fs.readFileSync(path.join(__dirname, 'views/dashboard.html'));
 async function route(req, res, requestPath = req.url) {
   const url = new URL(requestPath, 'http://localhost');
   const pathname = url.pathname;
-  if (pathname.startsWith('/api/admin/') || pathname.startsWith('/media/')) return cms.handle(req,res,pathname);
+  if (pathname === '/api/enquiries' || pathname.startsWith('/api/admin/') || pathname.startsWith('/media/')) return cms.handle(req,res,pathname);
   if (!['GET','HEAD'].includes(req.method)) return {status:405, allow:'GET, HEAD'};
   if (pathname.startsWith('/images/')) {
     const result = await require('./images').serve(pathname, src => route(req, res, src));

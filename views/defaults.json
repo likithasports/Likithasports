@@ -2,10 +2,35 @@
   "revision": "default",
   "updated_at": null,
   "logo": null,
-  "blogPosts": [],
+  "blogPosts": [
+    {
+        "slug": "outdoor-court-quotation",
+        "title": "What to include in an outdoor court quotation request",
+        "summary": "A short checklist for schools and housing societies comparing quotes for a new court or resurfacing work.",
+        "body": "Start with the sport and the people who will play. A school might need basketball during lessons and volleyball after class. Tell the contractor which sport takes priority when markings overlap.\n\nMeasure the whole available space. Include gates, columns, walls and trees in a simple sketch. Photograph each corner and note where water collects after rain. For an existing court, include close-ups of cracks or peeling patches.\n\nAsk for separate prices for ground preparation, drainage, the playing surface, markings, posts, fencing and lights. If one quote includes a new base and another assumes the old base can stay, ask both contractors to explain the difference before comparing totals.\n\nSend your location, photos and preferred opening date with the request. Ask which work needs a site visit before the price can be confirmed.",
+        "published": true,
+        "image": null,
+        "alt": "",
+        "seoTitle": "What to include in an outdoor court quotation request",
+        "author": "Likitha Sports",
+        "canonicalUrl": ""
+    },
+    {
+        "slug": "cricket-practice-net-planning",
+        "title": "Planning a cricket practice net for your academy",
+        "summary": "How to brief your installer on practice lanes, lighting, access and upkeep before asking for a quote.",
+        "body": "Start with one training session. How many players bat at once? Where does the coach stand? How do players waiting for their turn reach the next lane? Mark those movements on a sketch before discussing turf colours.\n\nPhotograph the approach to the pitch, the bowling end and the space behind the batter. Include nearby windows, paths and buildings. Ask the installer to review the enclosure, overhead netting and entry points during the site visit.\n\nIf sessions continue after sunset, show the installer where existing lights and power connections are located. Request a separate lighting proposal so you can compare daytime and evening options.\n\nBefore handover, ask for a demonstration of how to inspect net joins, clean the turf and report damage. Keep the maintenance instructions with the contact details for replacement parts.",
+        "published": true,
+        "image": null,
+        "alt": "",
+        "seoTitle": "Planning a cricket practice net for your academy",
+        "author": "Likitha Sports",
+        "canonicalUrl": ""
+    }
+],
   "pageIntros": {
     "about-us": {
-      "title": "Likitha Sports Surface & Sports Suppliers",
+      "title": "Likitha Sports Surfaces & Sports Suppliers",
       "description": "For all your sporting needs."
     },
     "projects": {
@@ -141,10 +166,10 @@
       "title": "Volley Ball",
       "category": "court",
       "image": null,
-      "summary": "Sand courts planned for recreation, training and community sport.",
+      "summary": "Synthetic, clay and sand volleyball courts for schools, clubs and community spaces.",
       "scope": [
         "Court layout and site planning",
-        "Sand and drainage requirements",
+        "Surface selection, base preparation and drainage",
         "Posts, nets and boundary equipment"
       ],
       "prompt": "Tell us your site location and how you plan to use the court.",

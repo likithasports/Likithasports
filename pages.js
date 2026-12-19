@@ -66,7 +66,7 @@ function render(url, data) {
   if (!pathname || section === 'projects') {
     projectCards.push(...(data.projects || []).filter(project => project.photos.length));
     for (const photo of data.galleries?.projects || []) projectCards.push({photos:[photo]});
-    while (section === 'projects' && projectCards.length < 15) projectCards.push({photos:[]});
+
   }
   const entries = data.entries?.[section] || [];
   const photos = data.galleries?.[section] || [];
@@ -109,6 +109,7 @@ function render(url, data) {
     revision: data.revision,
     intro: data.pageIntros?.[section] || defaults.pageIntros[section],
     entries: section === 'clients' ? entries.filter(entry => !entry.image) : entries,
+    hasTestimonials: Boolean(data.entries?.testimonials?.length || data.galleries?.testimonials?.length),
     clientLogos,
     projectCards: pathname ? projectCards : projectCards.map(project => ({
       ...project,

@@ -245,7 +245,7 @@ gtag('config', '{{ analyticsId }}');
 </style></head>
 <body><a class="skip" href="#main">Skip to content</a>
 <div class="topbar"><div class="wrap"><span>SPORTS SURFACES & SPORTS SUPPLIERS</span><span class="location">Built for schools. Academies. Communities.</span><a href="tel:+919143520099">Call +91 91435 20099 ↗</a></div></div>
-<header><div class="wrap nav"><a href="/" aria-label="Likitha Sports home"><img class="logo" src="{{ logo | variant(240) }}" srcset="{{ logo | srcset([240,480]) }}" sizes="(max-width:720px) 210px, 240px" width="300" height="100" alt="Likitha Sports Surfaces & Sports Suppliers"></a><button class="menu" aria-expanded="false" aria-controls="navigation">Menu</button><nav class="links" id="navigation" aria-label="Main navigation"><a href="/"{% if not section and not detail %} aria-current="page"{% endif %}>Home</a><a href="/about-us"{% if section == "about-us.html" %} aria-current="page"{% endif %}>About us</a><a href="/team"{% if section == "team.html" %} aria-current="page"{% endif %}>Team</a><a href="/projects"{% if section == "projects.html" %} aria-current="page"{% endif %}>Projects</a><a href="/clients"{% if section == "clients.html" %} aria-current="page"{% endif %}>Clients</a><a href="/testimonials"{% if section == "testimonials.html" %} aria-current="page"{% endif %}>Testimonials</a><a href="/blog"{% if section == "blog.html" %} aria-current="page"{% endif %}>Blogs</a><a href="/contact"{% if section == "contact.html" %} aria-current="page"{% endif %}>Contact</a><a class="btn" href="{% if section and section != 'contact.html' %}/contact{% else %}#contact{% endif %}">Start your project <span aria-hidden="true">↗</span></a></nav></div></header>
+<header><div class="wrap nav"><a href="/" aria-label="Likitha Sports home"><img class="logo" src="{{ logo | variant(240) }}" srcset="{{ logo | srcset([240,480]) }}" sizes="(max-width:720px) 210px, 240px" width="300" height="100" alt="Likitha Sports Surfaces & Sports Suppliers"></a><button class="menu" aria-expanded="false" aria-controls="navigation">Menu</button><nav class="links" id="navigation" aria-label="Main navigation"><a href="/"{% if not section and not detail %} aria-current="page"{% endif %}>Home</a><a href="/about-us"{% if section == "about-us.html" %} aria-current="page"{% endif %}>About us</a><a href="/team"{% if section == "team.html" %} aria-current="page"{% endif %}>Team</a><a href="/projects"{% if section == "projects.html" %} aria-current="page"{% endif %}>Projects</a><a href="/clients"{% if section == "clients.html" %} aria-current="page"{% endif %}>Clients</a>{% if hasTestimonials %}<a href="/testimonials"{% if section == "testimonials.html" %} aria-current="page"{% endif %}>Testimonials</a>{% endif %}<a href="/blog"{% if section == "blog.html" %} aria-current="page"{% endif %}>Blogs</a><a href="/contact"{% if section == "contact.html" %} aria-current="page"{% endif %}>Contact</a><a class="btn" href="{% if section and section != 'contact.html' %}/contact{% else %}#contact{% endif %}">Start your project <span aria-hidden="true">↗</span></a></nav></div></header>
 <main id="main">{% if section %}{% include section %}{% else %}{% if detail %}{% include "detail.html" %}{% else %}
 <section class="hero" aria-label="Sports infrastructure highlights"><div class="wrap hero-grid"><div><p class="eyebrow">Your space. Our expertise.</p><h1>{{ hero.line1 }}<br><span>{{ hero.line2 }}</span></h1><p class="hero-copy">{{ hero.description }}</p><div class="actions"><a class="btn green" href="/#solutions">Explore solutions <span aria-hidden="true">↗</span></a><a class="btn quote-button" href="#contact">Get a quote <span aria-hidden="true">↗</span></a></div><div class="hero-note"><span>Surface & construction</span><span>Equipment & installation</span></div></div><div class="visual"><div class="photo" aria-roledescription="carousel" aria-label="Featured sports surfaces"><img id="hero-image" src="{{ slides[0].image }}" srcset="{{ slides[0].srcset }}" sizes="100vw" width="650" height="650" alt="{{ slides[0].alt }}" fetchpriority="high"><span class="photo-tag" id="slide-tag">{% if slides[0].example %}EXAMPLE COURT{% else %}BUILT FOR THE WAY YOU PLAY{% endif %}</span><div class="photo-bottom"><p id="slide-category">{{ slides[0].category }}</p><h2 id="slide-title">{{ slides[0].title }}</h2><div class="controls">{% for s in slides %}<button class="dot" aria-label="Slide {{ loop.index }}: {{ s.alt }}" aria-pressed="{{ loop.first }}"></button>{% endfor %}<button class="pause" id="pause" aria-label="Pause slideshow">Pause</button></div></div></div></div></div></section>
 <div class="ribbon"><div class="wrap"><span>SPORTS SURFACES</span><span>COURT CONSTRUCTION</span><span>FENCING & NETTING</span><span>FLOODLIGHTS</span><span>SPORTS EQUIPMENT</span></div></div>
@@ -271,6 +271,41 @@ dots.forEach((b,i)=>b.addEventListener('click',()=>{showSlide(i);schedule()}));p
 if(!window.matchMedia('(prefers-reduced-motion: reduce)').matches&&'IntersectionObserver' in window){const observer=new IntersectionObserver(entries=>entries.forEach(entry=>{if(entry.isIntersecting){entry.target.classList.add('reveal');observer.unobserve(entry.target)}}),{threshold:.08});document.querySelectorAll('.card,.step').forEach(el=>observer.observe(el))}
 
 document.querySelectorAll('[data-service]').forEach(link=>link.addEventListener('click',()=>{document.getElementById('sport').value=link.dataset.service}));
-document.getElementById('enquiry')?.addEventListener('submit',event=>{event.preventDefault();window.gtag?.('event','whatsapp_enquiry_start');const f=new FormData(event.target),message=`Hello Likitha Sports!\nName: ${f.get('name')}\nPhone: ${f.get('phone')}\nLocation: ${f.get('location')}\nInterested in: ${f.get('sport')}\nProject details: ${f.get('message')}`;window.location.href='https://wa.me/919143520099?text='+encodeURIComponent(message)});
+const enquiryForm = document.getElementById('enquiry');
+enquiryForm?.addEventListener('input',()=>{
+  document.getElementById('whatsapp-fallback').hidden=true;
+  document.getElementById('enquiry-status').textContent='';
+});
+enquiryForm?.addEventListener('submit',async event=>{
+  event.preventDefault();
+  const form=event.currentTarget, button=form.querySelector('button[type=submit]');
+  if(button.disabled)return;
+  const status=document.getElementById('enquiry-status'), fallback=document.getElementById('whatsapp-fallback');
+  const f=new FormData(form);
+  if(!/^(?:[0-9]{10}|\+[1-9][0-9]{7,14})$/.test(f.get('phone').trim().replace(/[ ()-]/g,''))){
+    status.textContent='Enter 10 digits or an international number starting with +.';
+    form.elements.phone.focus();
+    return;
+  }
+  const message=`Hello Likitha Sports!\nName: ${f.get('name')}\nPhone: ${f.get('phone')}\nLocation: ${f.get('location')}\nInterested in: ${f.get('sport')}\nProject details: ${f.get('message')}`;
+  const url='https://wa.me/919143520099?text='+encodeURIComponent(message);
+  button.disabled=true;
+  fallback.hidden=true;
+  status.textContent='Saving your enquiry…';
+  try {
+    const response=await fetch('/api/enquiries',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(Object.fromEntries(f)),signal:AbortSignal.timeout(12000)});
+    if(!response.ok || !(await response.json()).saved) throw Error();
+  } catch {
+    status.textContent='We could not confirm your enquiry. Please retry or send it directly via WhatsApp.';
+    fallback.href=url;
+    fallback.hidden=false;
+    button.disabled=false;
+    return;
+  }
+  button.disabled=false;
+  status.textContent='Enquiry saved. Opening WhatsApp…';
+  window.gtag?.('event','generate_lead');
+  window.location.href=url;
+});
 document.getElementById('year').textContent=new Date().getFullYear();
 </script></body></html>
