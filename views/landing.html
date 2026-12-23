@@ -9,6 +9,42 @@
     <div class="pitch-copy">
       <p class="eyebrow">Sports infrastructure</p>
       <h1>{{ hero.line1 }}<br><span>{{ hero.line2 }}</span></h1>
+      <script>
+      (() => {
+        if (!matchMedia('(prefers-reduced-motion: no-preference)').matches ||
+            !Element.prototype.animate || !Intl.Segmenter) return;
+
+        const heading = document.currentScript.previousElementSibling;
+        const segments = new Intl.Segmenter(undefined, {granularity: 'grapheme'});
+        const walker = document.createTreeWalker(heading, NodeFilter.SHOW_TEXT);
+        const lines = [];
+        while (walker.nextNode()) lines.push(walker.currentNode);
+        const original = [...heading.childNodes].map(node => node.cloneNode(true));
+        const letters = [];
+        for (const line of lines) {
+          const fragment = document.createDocumentFragment();
+          for (const {segment} of segments.segment(line.data)) {
+            if (!segment.trim()) {
+              fragment.append(segment);
+              continue;
+            }
+            const letter = document.createElement('span');
+            letter.style.cssText = 'position:relative;color:inherit';
+            letter.textContent = segment;
+            fragment.append(letter);
+            letters.push(letter);
+          }
+          line.replaceWith(fragment);
+        }
+        const step = Math.min(38, 950 / Math.max(1, letters.length));
+        const animations = letters.map((letter, index) => letter.animate([
+          {opacity: 0, top: '.32em'},
+          {opacity: 1, top: '0em'}
+        ], {duration: 420, delay: index * step, easing: 'cubic-bezier(.2,.8,.3,1)', fill: 'backwards'}));
+        Promise.allSettled(animations.map(animation => animation.finished))
+          .then(() => heading.replaceChildren(...original));
+      })();
+      </script>
       <p>{{ hero.description }}</p>
       <div class="actions">
         <a class="btn quote-button" href="#contact">Get a quote <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M5 19 19 5M5 5h14v14"/></svg></a>
