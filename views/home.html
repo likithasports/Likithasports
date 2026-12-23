@@ -308,6 +308,44 @@ window.dataLayer.push({'gtm.start':Date.now(),event:'gtm.js'});
   <a class="btn quote-button" href="/contact">Get a quote <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M5 19 19 5M5 5h14v14"/></svg></a>
 </div></section>
 {% endif %}
+<script>
+  // The homepage hero and About Us heading already animate in their own templates.
+  (() => {
+    if (!matchMedia('(prefers-reduced-motion: no-preference)').matches ||
+        !Element.prototype.animate || typeof Intl.Segmenter !== 'function') return;
+    const segments = new Intl.Segmenter(undefined, {granularity: 'grapheme'});
+    for (const heading of document.querySelectorAll('main h1')) {
+      if (heading.closest('.pitch, .about-intro')) continue;
+      const walker = document.createTreeWalker(heading, NodeFilter.SHOW_TEXT);
+      const lines = [];
+      while (walker.nextNode()) lines.push(walker.currentNode);
+      const original = [...heading.childNodes].map(node => node.cloneNode(true));
+      const letters = [];
+      for (const line of lines) {
+        const fragment = document.createDocumentFragment();
+        for (const {segment} of segments.segment(line.data)) {
+          if (!segment.trim()) {
+            fragment.append(segment);
+            continue;
+          }
+          const letter = document.createElement('span');
+          letter.style.cssText = 'position:relative;color:inherit';
+          letter.textContent = segment;
+          fragment.append(letter);
+          letters.push(letter);
+        }
+        line.replaceWith(fragment);
+      }
+      const step = Math.min(38, 950 / Math.max(1, letters.length));
+      const animations = letters.map((letter, index) => letter.animate([
+        {opacity: 0, top: '.32em'},
+        {opacity: 1, top: '0em'}
+      ], {duration: 420, delay: index * step, easing: 'cubic-bezier(.2,.8,.3,1)', fill: 'backwards'}));
+      Promise.allSettled(animations.map(animation => animation.finished))
+        .then(() => heading.replaceChildren(...original));
+    }
+  })();
+</script>
 </main><footer><div class="wrap"><div class="footer-top"><a href="/" aria-label="Likitha Sports home"><img class="logo" src="{{ logo | variant(240) }}" srcset="{{ logo | srcset([240,480]) }}" sizes="(max-width:720px) 210px, 240px" width="300" height="100" alt="Likitha Sports Surfaces & Sports Suppliers" loading="lazy"></a><div class="footer-social" role="group" aria-label="Social media"><span class="footer-social-icon pending" role="img" aria-label="Facebook — profile link pending" title="Facebook — profile link pending"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path fill="currentColor" stroke="none" d="M14 22v-9h3l.5-3H14V8c0-.9.3-1.5 1.6-1.5H18V3.8c-.5-.1-1.5-.3-2.7-.3C12.5 3.5 11 5.2 11 8v2H8v3h3v9z"/></svg></span><span class="footer-social-icon pending" role="img" aria-label="Instagram — profile link pending" title="Instagram — profile link pending"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r=".8" fill="currentColor" stroke="none"/></svg></span><span class="footer-social-icon pending" role="img" aria-label="LinkedIn — profile link pending" title="LinkedIn — profile link pending"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M7.5 10v7m4 0v-7m0 3c0-4 5-4 5 0v4"/><circle cx="7.5" cy="7" r="1" fill="currentColor" stroke="none"/></svg></span><span class="footer-social-icon pending" role="img" aria-label="YouTube — profile link pending" title="YouTube — profile link pending"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="5" width="19" height="14" rx="4"/><path d="m10 9 5 3-5 3z" fill="currentColor" stroke="none"/></svg></span><a class="footer-social-icon" href="https://wa.me/919143520099" target="_blank" rel="noopener noreferrer" aria-label="Chat on WhatsApp" title="WhatsApp"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20.8 11.7a8.8 8.8 0 0 1-13 7.8L3 21l1.4-4.7A8.8 8.8 0 1 1 20.8 11.7Z"/><path d="M8 7.5c-1.3 1.6.8 5.3 3.8 7.2 2.1 1.3 3.7 1.2 4.5-.2l-2.5-1.6-.9 1c-1.7-.7-3.1-2-3.7-3.6l.9-.9L9 7.3Z" fill="currentColor" stroke="none"/></svg></a></div></div><div class="footer-bottom"><span>© <span id="year">2026</span> Likitha Sports. All rights reserved.</span><span>Sports surfaces. Stronger possibilities.<a class="top-link" href="#main">Back to top ↑</a></span></div></div></footer><a class="whatsapp" href="https://wa.me/919143520099" target="_blank" rel="noopener noreferrer">Chat on WhatsApp <svg width="1em" height="1em" style="vertical-align:middle" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 16 16 4M4 4h12v12"/></svg></a>
 <script>
 const menu=document.querySelector('.menu'),navigation=document.getElementById('navigation');
