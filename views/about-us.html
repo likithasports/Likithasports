@@ -13,6 +13,42 @@
 <section class="page-intro about-intro"><div class="wrap">
   <p class="eyebrow">About us</p>
   <h1>{{ intro.title }}</h1>
+  <script>
+      (() => {
+        if (!matchMedia('(prefers-reduced-motion: no-preference)').matches ||
+            !Element.prototype.animate || !Intl.Segmenter) return;
+
+        const heading = document.currentScript.previousElementSibling;
+        const segments = new Intl.Segmenter(undefined, {granularity: 'grapheme'});
+        const walker = document.createTreeWalker(heading, NodeFilter.SHOW_TEXT);
+        const lines = [];
+        while (walker.nextNode()) lines.push(walker.currentNode);
+        const original = [...heading.childNodes].map(node => node.cloneNode(true));
+        const letters = [];
+        for (const line of lines) {
+          const fragment = document.createDocumentFragment();
+          for (const {segment} of segments.segment(line.data)) {
+            if (!segment.trim()) {
+              fragment.append(segment);
+              continue;
+            }
+            const letter = document.createElement('span');
+            letter.style.cssText = 'position:relative;color:inherit';
+            letter.textContent = segment;
+            fragment.append(letter);
+            letters.push(letter);
+          }
+          line.replaceWith(fragment);
+        }
+        const step = Math.min(38, 950 / Math.max(1, letters.length));
+        const animations = letters.map((letter, index) => letter.animate([
+          {opacity: 0, top: '.32em'},
+          {opacity: 1, top: '0em'}
+        ], {duration: 420, delay: index * step, easing: 'cubic-bezier(.2,.8,.3,1)', fill: 'backwards'}));
+        Promise.allSettled(animations.map(animation => animation.finished))
+          .then(() => heading.replaceChildren(...original));
+      })();
+      </script>
   <p>{{ intro.description }}</p>
 </div></section>
 <div class="wrap brochure">
