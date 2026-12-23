@@ -211,6 +211,31 @@ window.dataLayer.push({'gtm.start':Date.now(),event:'gtm.js'});
 .blog-text { white-space:pre-wrap; overflow-wrap:anywhere; font-size:17px; line-height:1.85; margin:30px 0; }
 {% include 'landing.css' %}
 
+/* Homepage articles use the same published posts as the public blog. */
+#home-blogs { background:#f3f6fa; border-top:1px solid var(--line); }
+#home-blogs .section-head p { margin:8px 0 0; color:var(--muted); }
+#home-blogs .blog-grid { grid-template-columns:repeat(3,minmax(0,1fr)); align-items:stretch; }
+#home-blogs .blog-card { display:flex; flex-direction:column; border-radius:16px; }
+#home-blogs .home-blog-image { display:block; overflow:hidden; }
+#home-blogs .blog-card-body { display:flex; flex-direction:column; flex:1; gap:10px; padding:24px; overflow-wrap:anywhere; }
+#home-blogs .blog-card-body p { margin:0; }
+#home-blogs .blog-card h3 { color:var(--navy); font-size:clamp(20px,2vw,24px); line-height:1.3; margin:0; }
+#home-blogs .blog-card h3 a:hover { color:var(--darkgreen); }
+#home-blogs .home-blog-link { display:flex; align-items:center; justify-content:space-between; padding-top:16px; margin-top:auto; border-top:1px solid var(--line); color:var(--darkgreen); font-weight:700; }
+#home-blogs .home-blog-link span { transition:transform .25s ease; }
+#home-blogs .home-blog-link:hover span { transform:translateX(4px); }
+#home-blogs .home-blog-empty { padding:24px; border:1px solid var(--line); background:#fff; border-radius:12px; color:var(--muted); }
+@media (hover:hover) and (prefers-reduced-motion: no-preference) {
+  #home-blogs .blog-card { transition:transform .25s ease,box-shadow .25s ease; }
+  #home-blogs .blog-card img { transition:transform .5s ease; }
+  #home-blogs .blog-card:hover { transform:translateY(-5px); box-shadow:0 14px 30px #102a501c; }
+  #home-blogs .blog-card:hover img { transform:scale(1.045); }
+}
+@media (max-width:1080px) { #home-blogs .blog-grid { grid-template-columns:repeat(2,minmax(0,1fr)); } }
+@media (max-width:720px) { #home-blogs .blog-grid { grid-template-columns:minmax(0,1fr); } }
+@media (prefers-reduced-motion: reduce) { #home-blogs .home-blog-link:hover span { transform:none; } }
+
+
 /* Service cards reveal in a short stagger as they enter the viewport. */
 @media (prefers-reduced-motion: no-preference) {
   #service-cards .card.reveal {
@@ -242,6 +267,37 @@ window.dataLayer.push({'gtm.start':Date.now(),event:'gtm.js'});
 {% include "landing.html" %}
 {% if projectCards.length %}{% include "home-projects.html" %}{% endif %}
 {% include "clients.html" %}
+<section class="section" id="home-blogs" aria-labelledby="home-blogs-heading">
+  <div class="wrap">
+    <div class="section-head">
+      <div><h2 id="home-blogs-heading">Our Blogs</h2><p>Explore articles on sports surfaces, court construction and maintenance.</p></div>
+      <a class="btn outline" href="/blog">View all blogs <span aria-hidden="true">→</span></a>
+    </div>
+    {% if blogPosts.length %}
+    <div class="blog-grid">
+      {% for post in blogPosts %}
+      {% if loop.index <= 3 %}
+      <article class="blog-card">
+        {% if post.image %}
+        <a class="home-blog-image" href="/blog/{{ post.slug }}" tabindex="-1" aria-hidden="true">
+          <img src="{{ post.image | imageUrl | variant(600) }}" srcset="{{ post.image | imageUrl | srcset([300, 600, 900]) }}" sizes="(max-width:720px) 90vw, (max-width:1080px) 46vw, 380px" decoding="async" alt="{{ post.alt or post.title }}" width="600" height="338" loading="lazy">
+        </a>
+        {% endif %}
+        <div class="blog-card-body">
+          {% if post.author %}<p class="eyebrow">{{ post.author }}</p>{% endif %}
+          <h3><a href="/blog/{{ post.slug }}">{{ post.title }}</a></h3>
+          <p>{{ post.summary }}</p>
+          <a class="home-blog-link" href="/blog/{{ post.slug }}" aria-label="Read article: {{ post.title }}">Read article <span aria-hidden="true">→</span></a>
+        </div>
+      </article>
+      {% endif %}
+      {% endfor %}
+    </div>
+    {% else %}
+    <p class="home-blog-empty">New articles will appear here when published.</p>
+    {% endif %}
+  </div>
+</section>
 <section class="section about" id="about"><div class="wrap about-grid"><div><p class="eyebrow">How we work</p><h2>From site visit to installation</h2><p>We bring surfaces, construction and sports equipment together for schools, academies and communities.</p><a class="btn outline" href="#contact">Discuss your project <span aria-hidden="true"><svg width="1em" height="1em" style="vertical-align:middle" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 16 16 4M4 4h12v12"/></svg></span></a></div><div class="steps"><div class="step"><span>01</span><div><h3>Share your site details</h3><p>Share your sport, site and project requirements.</p></div></div><div class="step"><span>02</span><div><h3>Choose your surface</h3><p>Discuss surface options, equipment and the scope of work.</p></div></div><div class="step"><span>03</span><div><h3>Build and install</h3><p>Move forward with construction and installation.</p></div></div></div></div></section>
 {% endif %}<section class="section" id="faq"><div class="wrap faq-grid"><div><p class="eyebrow">Project enquiries</p><h2>Frequently asked questions</h2></div><div class="faq-list"><details><summary>What should I share for a project enquiry?</summary><p>Your location, available area, sport, intended use and preferred timeline help us understand the project. You can add these details to the enquiry form below.</p></details><details><summary>Can I combine different sports in one space?</summary><p>Multi-sport options can be discussed around your available area and intended games. Explore our pickleball and multi-sport court solution, then share your requirements with the team.</p></details><details><summary>Can I enquire about equipment or lighting only?</summary><p>Yes. Choose fencing, lighting and equipment in the enquiry form and describe what you need for your existing or proposed space.</p></details><details><summary>How do I get a project quote?</summary><p>Choose a solution, fill in your project details and continue to WhatsApp. Review the prepared message and send it to begin the discussion. Pricing and timelines depend on your project requirements.</p></details></div></div></section>
 {% include "contact.html" %}
