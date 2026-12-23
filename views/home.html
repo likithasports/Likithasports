@@ -210,6 +210,27 @@ window.dataLayer.push({'gtm.start':Date.now(),event:'gtm.js'});
 .blog-article img { width:100%; max-height:480px; object-fit:contain; border-radius:10px; background:var(--pale); }
 .blog-text { white-space:pre-wrap; overflow-wrap:anywhere; font-size:17px; line-height:1.85; margin:30px 0; }
 {% include 'landing.css' %}
+
+/* Service cards reveal in a short stagger as they enter the viewport. */
+@media (prefers-reduced-motion: no-preference) {
+  #service-cards .card.reveal {
+    animation: service-card-enter .7s cubic-bezier(.2,.75,.25,1) var(--service-delay,0ms) backwards;
+  }
+  @keyframes service-card-enter {
+    from { opacity: .15; translate: 0 28px; scale: .97; }
+    to { opacity: 1; translate: 0 0; scale: 1; }
+  }
+  #service-cards .facility-type svg { transition: transform .35s ease; }
+  #service-cards .card-body>a span { transition: transform .25s ease, background-color .25s ease, color .25s ease; }
+  #service-cards .card:focus-within .card-body>a span { transform: translateX(4px); background-color: #c9f0cf; }
+}
+@media (hover:hover) and (prefers-reduced-motion: no-preference) {
+  #service-cards .card:hover { transform: translateY(-8px); box-shadow: 0 18px 38px #102a5026; border-color: #9ed7a7; }
+  #service-cards .card:hover .facility-photo img { transform: scale(1.07); }
+  #service-cards .card:hover .facility-type svg { transform: scale(1.12) rotate(-8deg); }
+  #service-cards .card:hover .card-body>a span { transform: translateX(4px); background-color: #c9f0cf; }
+}
+
 {% if section or detail %}{% include 'inner.css' %}{% endif %}
 </style></head>
 <body{% if section or detail %} class="inner-page"{% endif %}>
@@ -318,7 +339,20 @@ for(const button of options){
 }
 }
 {% endif %}
-if(!window.matchMedia('(prefers-reduced-motion: reduce)').matches&&'IntersectionObserver' in window){const observer=new IntersectionObserver(entries=>entries.forEach(entry=>{if(entry.isIntersecting){entry.target.classList.add('reveal');observer.unobserve(entry.target)}}),{threshold:.08});document.querySelectorAll('.card,.step').forEach(el=>observer.observe(el))}
+if(!window.matchMedia('(prefers-reduced-motion: reduce)').matches&&'IntersectionObserver' in window){
+  const observer=new IntersectionObserver(entries=>{
+    let serviceIndex=0;
+    for(const entry of entries){
+      if(!entry.isIntersecting) continue;
+      if(entry.target.matches('#service-cards .card')){
+        entry.target.style.setProperty('--service-delay',Math.min(serviceIndex++,3)*85+'ms');
+      }
+      entry.target.classList.add('reveal');
+      observer.unobserve(entry.target);
+    }
+  },{threshold:.08});
+  document.querySelectorAll('.card,.step').forEach(el=>observer.observe(el));
+}
 
 document.querySelectorAll('[data-service]').forEach(link=>link.addEventListener('click',()=>{document.getElementById('sport').value=link.dataset.service}));
 const enquiryForm = document.getElementById('enquiry');
